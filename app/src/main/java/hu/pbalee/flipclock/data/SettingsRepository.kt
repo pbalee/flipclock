@@ -53,6 +53,10 @@ class SettingsRepository private constructor(context: Context) {
                 chimeFrom = getInt("chimeFrom", d.chimeFrom),
                 chimeTo = getInt("chimeTo", d.chimeTo),
                 fireworksEnabled = getBoolean("fireworksEnabled", d.fireworksEnabled),
+                widgetCardColor = getInt("widgetCardColor", d.widgetCardColor),
+                widgetDigitColor = getInt("widgetDigitColor", d.widgetDigitColor),
+                widgetLabelColor = getInt("widgetLabelColor", d.widgetLabelColor),
+                widgetCardAlpha = getFloat("widgetCardAlpha", d.widgetCardAlpha),
                 widgetNameDay = getBoolean("widgetNameDay", d.widgetNameDay),
                 screenNameDay = getBoolean("screenNameDay", d.screenNameDay),
                 weatherEnabled = getBoolean("weatherEnabled", d.weatherEnabled),
@@ -93,6 +97,10 @@ class SettingsRepository private constructor(context: Context) {
             .putInt("chimeFrom", s.chimeFrom)
             .putInt("chimeTo", s.chimeTo)
             .putBoolean("fireworksEnabled", s.fireworksEnabled)
+            .putInt("widgetCardColor", s.widgetCardColor)
+            .putInt("widgetDigitColor", s.widgetDigitColor)
+            .putInt("widgetLabelColor", s.widgetLabelColor)
+            .putFloat("widgetCardAlpha", s.widgetCardAlpha)
             .putBoolean("widgetNameDay", s.widgetNameDay)
             .putBoolean("screenNameDay", s.screenNameDay)
             .putBoolean("weatherEnabled", s.weatherEnabled)

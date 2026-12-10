@@ -21,10 +21,18 @@ enum class BackgroundType(val label: String) {
 }
 
 enum class AnimatedBackground(val label: String) {
+    MONTHLY("Hónap szerint (automatikus)"),
     STARS("Csillagos ég"),
     SNOW("Hóesés"),
     AURORA("Sarki fény"),
     BUBBLES("Buborékok"),
+    PETALS("Tavaszi virágszirmok"),
+    RAIN("Eső"),
+    FIREFLIES("Nyári éj, szentjánosbogarak"),
+    SUNSET("Naplemente"),
+    METEORS("Hullócsillagok"),
+    LEAVES("Őszi levelek"),
+    WINTER_LIGHTS("Téli fények"),
 }
 
 enum class OrientationMode(val label: String, val activityInfo: Int) {
@@ -73,6 +81,10 @@ data class ClockSettings(
     val fireworksEnabled: Boolean = true,
 
     // Widget
+    val widgetCardColor: Int = 0xFF1C1C1E.toInt(),
+    val widgetDigitColor: Int = 0xFFF2F2F7.toInt(),
+    val widgetLabelColor: Int = 0xFFBDBDBD.toInt(),
+    val widgetCardAlpha: Float = 1f,
     val widgetNameDay: Boolean = true,
     val screenNameDay: Boolean = true,
     val weatherEnabled: Boolean = false,
@@ -96,5 +108,5 @@ fun hourInRange(hour: Int, from: Int, to: Int, endInclusive: Boolean = true): Bo
 val COLOR_SWATCHES: List<Int> = listOf(
     0xFF000000, 0xFF1C1C1E, 0xFF37474F, 0xFF0F2027, 0xFF2C5364, 0xFF1A237E,
     0xFF4A148C, 0xFF880E4F, 0xFFB71C1C, 0xFFE65100, 0xFF1B5E20, 0xFF004D40,
-    0xFF80DEEA, 0xFFFFD54F, 0xFFFFAB91, 0xFFF2F2F7, 0xFFFFFFFF,
+    0xFF80DEEA, 0xFFFFD54F, 0xFFFFAB91, 0xFF9E9E9E, 0xFFBDBDBD, 0xFFF2F2F7, 0xFFFFFFFF,
 ).map { it.toInt() }

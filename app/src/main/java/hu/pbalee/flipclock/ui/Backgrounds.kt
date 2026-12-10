@@ -124,6 +124,14 @@ private fun AnimatedBackgroundView(type: AnimatedBackground, modifier: Modifier)
         AnimatedBackground.SNOW -> SnowBackground(time, modifier)
         AnimatedBackground.AURORA -> AuroraBackground(time, modifier)
         AnimatedBackground.BUBBLES -> BubblesBackground(time, modifier)
+        AnimatedBackground.MONTHLY -> MonthlyBackground(time, modifier)
+        AnimatedBackground.PETALS -> SceneBackground(Scene.PETALS, PALETTE_PETALS, time, modifier)
+        AnimatedBackground.RAIN -> SceneBackground(Scene.RAIN, PALETTE_SPRING_RAIN, time, modifier)
+        AnimatedBackground.FIREFLIES -> SceneBackground(Scene.FIREFLIES, PALETTE_FIREFLIES, time, modifier)
+        AnimatedBackground.SUNSET -> SceneBackground(Scene.SUNSET, PALETTE_SUNSET, time, modifier)
+        AnimatedBackground.METEORS -> SceneBackground(Scene.METEORS, PALETTE_METEORS, time, modifier)
+        AnimatedBackground.LEAVES -> SceneBackground(Scene.LEAVES, PALETTE_AUTUMN, time, modifier)
+        AnimatedBackground.WINTER_LIGHTS -> SceneBackground(Scene.WINTER_LIGHTS, PALETTE_WINTER_LIGHTS, time, modifier)
     }
 }
 

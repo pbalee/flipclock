@@ -11,14 +11,14 @@ Retro hangulatú, lapozós („flip”) óra Androidra. Arra készült, hogy egy
   - egyszínű,
   - színátmenetes (két választható szín),
   - fénykép a galériából, állítható sötétítéssel,
-  - animált: csillagos ég, hóesés, sarki fény vagy buborékok (kb. 30 fps-sel fut, hogy kímélje a telefont).
+  - animált: csillagos ég, hóesés, sarki fény, buborékok, tavaszi virágszirmok, eső, szentjánosbogarak, naplemente, hullócsillagok, őszi levelek, téli fények – vagy **Hónap szerint**, ami magától a hónaphoz illő jelenetet és színeket választja (kb. 30 fps-sel fut, hogy kímélje a telefont).
 - **Tájolás:** automatikus, álló, fekvő, illetve mindkettő fordítva is. Álló helyzetben az órák és a percek egymás alatt jelennek meg, így nagyobbak a számok.
 - **Óránkénti csippanás**, mint a régi digitális karórákon: egyszeres vagy dupla, és megadható, hány órától hány óráig szóljon.
 - **Szilveszteri tűzijáték:** január 1-jén éjfélkor magától indul, egy percig tart, és a beállításokban ki is próbálható.
 - **Beégés elleni védelem:** az óra percenként pár képpontot elmozdul (AMOLED kijelzőkhöz).
 - **Éjszakai halványítás** a megadott időszakban.
 - **Képernyőkímélő mód:** az óra az Android beépített képernyőkímélőjeként is működik, így töltés közben magától elindul.
-- **Kezdőképernyős widget:** két nagy számkártya. A bal kártyán a dátum és a **névnap**, a jobbon a hét napja és (ha bekapcsolod) az **időjárás** látszik. A kártyák a beállított színeket veszik át, koppintásra pedig megnyílik a teljes óra. Az időt a rendszer frissíti, így a widget gyakorlatilag nem fogyaszt.
+- **Kezdőképernyős widget:** két nagy számkártya. A bal kártyán a dátum és a **névnap**, a jobbon a hét napja és (ha bekapcsolod) az **időjárás** látszik. A kártya, a számok és a feliratok színe, valamint a kártyák fedettsége külön állítható; az időjárás-ikon alul középen a két kártyára rálóg. koppintásra pedig megnyílik a teljes óra. Az időt a rendszer frissíti, így a widget gyakorlatilag nem fogyaszt.
 - **Időjárás és névnap a teljes képernyőn (kikapcsolható):** a kártyák alatt HTC-stílusú sáv jelenik meg, benne a település, a magyar nyelvű időjárás-leírás, a névnap, egy rajzolt időjárás-ikon, a dátum, a hőmérséklet és a napi max/min.
 - **Időjárás (opcionális):** az ingyenes [Open-Meteo](https://open-meteo.com) szolgáltatásból, regisztráció és kulcs nélkül, félóránként frissül. Csak a megadott település kell hozzá, helymeghatározási engedély nem.
 - A képernyő nem kapcsol ki, a rendszersávok el vannak rejtve. Egy koppintásra előjön a ⚙ gomb, amellyel a beállítások nyithatók meg.

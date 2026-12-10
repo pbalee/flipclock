@@ -196,6 +196,21 @@ fun SettingsScreen(
         ) { v -> update { it.copy(fireworksEnabled = v) } }
         OutlinedButton(onClick = onPreviewFireworks) { Text("Tűzijáték kipróbálása") }
 
+        // ------------------------------------------------------------ Widget színei
+        Section("Widget színei")
+        Label("Kártya színe")
+        Swatches(s.widgetCardColor) { c -> update { it.copy(widgetCardColor = c) } }
+        Label("Számok színe")
+        Swatches(s.widgetDigitColor) { c -> update { it.copy(widgetDigitColor = c) } }
+        Label("Feliratok színe (dátum, nap, névnap, hőfok)")
+        Swatches(s.widgetLabelColor) { c -> update { it.copy(widgetLabelColor = c) } }
+        Label("Kártyák fedettsége: ${(s.widgetCardAlpha * 100).toInt()}%")
+        Slider(
+            value = s.widgetCardAlpha,
+            onValueChange = { v -> update { it.copy(widgetCardAlpha = v) } },
+            valueRange = 0.2f..1f,
+        )
+
         // ------------------------------------------------------------ Névnap
         Section("Névnap")
         SwitchRow("Teljes képernyőn", s.screenNameDay) { v -> update { it.copy(screenNameDay = v) } }

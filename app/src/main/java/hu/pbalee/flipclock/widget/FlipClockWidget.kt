@@ -17,6 +17,8 @@ import hu.pbalee.flipclock.data.SettingsRepository
 import hu.pbalee.flipclock.weather.WeatherScheduler
 import hu.pbalee.flipclock.weather.WeatherStore
 import java.time.LocalDate
+import kotlin.math.roundToInt
+import hu.pbalee.flipclock.ui.renderWeatherIcon
 import java.time.ZoneId
 
 /**
@@ -67,16 +69,16 @@ class FlipClockWidget : AppWidgetProvider() {
             views.setCharSequence(R.id.clock_minutes, "setFormat24Hour", "mm")
             views.setCharSequence(R.id.clock_minutes, "setFormat12Hour", "mm")
 
+            val cardAlpha = (s.widgetCardAlpha.coerceIn(0f, 1f) * 255).toInt()
             listOf(R.id.card_bg_hours, R.id.card_bg_minutes).forEach {
-                views.setInt(it, "setColorFilter", s.cardColor)
+                views.setInt(it, "setColorFilter", s.widgetCardColor)
+                views.setInt(it, "setImageAlpha", cardAlpha)
             }
-            views.setTextColor(R.id.clock_hours, s.digitColor)
-            views.setTextColor(R.id.clock_minutes, s.digitColor)
+            views.setTextColor(R.id.clock_hours, s.widgetDigitColor)
+            views.setTextColor(R.id.clock_minutes, s.widgetDigitColor)
 
-            // A kis feliratok a számok színének halványabb változatai.
-            val labelColor = (s.digitColor and 0x00FFFFFF) or (0xC0 shl 24)
             val labels = listOf(R.id.label_date, R.id.label_weekday, R.id.label_nameday, R.id.label_weather)
-            labels.forEach { views.setTextColor(it, labelColor) }
+            labels.forEach { views.setTextColor(it, s.widgetLabelColor) }
 
             val dateVisibility = if (s.showDate) View.VISIBLE else View.INVISIBLE
             views.setViewVisibility(R.id.label_date, dateVisibility)
@@ -87,9 +89,17 @@ class FlipClockWidget : AppWidgetProvider() {
                 if (s.widgetNameDay) NameDays.forDate(LocalDate.now()) else "",
             )
 
-            val weather = if (s.weatherEnabled && s.weatherOnWidget) WeatherStore.load(context) else null
-            // Három óránál régebbi adatot nem mutatunk.
-            views.setTextViewText(R.id.label_weather, if (weather != null && weather.isFresh) weather.short() else "")
+            val weather = (if (s.weatherEnabled && s.weatherOnWidget) WeatherStore.load(context) else null)
+                ?.takeIf { it.isFresh } // három óránál régebbi adatot nem mutatunk
+            if (weather != null) {
+                views.setTextViewText(R.id.label_weather, "${weather.temperature.roundToInt()}°")
+                val px = (64 * context.resources.displayMetrics.density).toInt()
+                views.setImageViewBitmap(R.id.weather_icon, renderWeatherIcon(weather.code, weather.isDay, px))
+                views.setViewVisibility(R.id.weather_icon, View.VISIBLE)
+            } else {
+                views.setTextViewText(R.id.label_weather, "")
+                views.setViewVisibility(R.id.weather_icon, View.GONE)
+            }
 
             val open = PendingIntent.getActivity(
                 context,

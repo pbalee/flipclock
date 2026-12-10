@@ -266,7 +266,7 @@ private fun ClockFace(
             val units = if (sec) 2f + secScale else 2f
             var cardW = (maxWidth * 0.94f - gap * (if (sec) 2 else 1)) / units
             var cardH = cardW * ratio
-            val maxH = maxHeight * (if (panel) 0.62f else if (settings.showDate) 0.72f else 0.9f)
+            val maxH = maxHeight * (if (panel) 0.6f else if (settings.showDate) 0.72f else 0.9f)
             if (cardH > maxH) {
                 cardH = maxH
                 cardW = cardH / ratio
@@ -283,7 +283,7 @@ private fun ClockFace(
                 if (panel) {
                     Spacer(Modifier.height(cardH * 0.07f))
                     val rowW = cardW * units + gap * (if (sec) 2 else 1)
-                    InfoPanel(now, info, rowW, minOf(cardH * 0.36f, boxHeight * 0.26f), settings.use24h)
+                    InfoPanel(now, info, rowW, minOf(cardH * 0.45f, boxHeight * 0.3f), settings.use24h)
                 } else if (settings.showDate) {
                     Spacer(Modifier.height(cardH * 0.08f))
                     DateLine(date, minOf(cardH * 0.14f, boxWidth / 18f), digitColor)
@@ -295,7 +295,7 @@ private fun ClockFace(
             val rows = if (sec) 2f + secScale else 2f
             var cardW = maxWidth * 0.84f
             var cardH = cardW * ratio
-            val avail = maxHeight * (if (panel) 0.72f else if (settings.showDate) 0.8f else 0.92f) - gap * (if (sec) 2 else 1)
+            val avail = maxHeight * (if (panel) 0.7f else if (settings.showDate) 0.8f else 0.92f) - gap * (if (sec) 2 else 1)
             if (cardH * rows > avail) {
                 cardH = avail / rows
                 cardW = cardH / ratio
@@ -308,7 +308,7 @@ private fun ClockFace(
                 ClockCard(mm, cardW, cardH, style)
                 if (sec) ClockCard(ss, cardW * secScale, cardH * secScale, style)
                 if (panel) {
-                    InfoPanel(now, info, boxWidth * 0.96f, minOf(cardH * 0.42f, boxWidth * 0.26f), settings.use24h)
+                    InfoPanel(now, info, boxWidth * 0.98f, minOf(cardH * 0.6f, boxWidth * 0.36f), settings.use24h)
                 } else if (settings.showDate) {
                     DateLine(date, minOf(cardH * 0.16f, boxWidth / 16f), digitColor)
                 }
