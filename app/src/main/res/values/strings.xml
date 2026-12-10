@@ -3,4 +3,5 @@
     <string name="app_name">Flip óra</string>
     <string name="dream_name">Flip óra</string>
     <string name="settings_title">Flip óra – beállítások</string>
+    <string name="widget_description">Flip óra a kezdőképernyőn, dátummal</string>
 </resources>

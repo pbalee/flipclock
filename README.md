@@ -18,6 +18,7 @@ Retro hangulatú, lapozós („flip”) óra Androidra. Arra készült, hogy egy
 - **Beégés elleni védelem:** az óra percenként pár képpontot elmozdul (AMOLED kijelzőkhöz).
 - **Éjszakai halványítás** a megadott időszakban.
 - **Képernyőkímélő mód:** az óra az Android beépített képernyőkímélőjeként is működik, így töltés közben magától elindul.
+- **Kezdőképernyős widget:** két számkártya és a dátum, a beállított színekkel. Koppintásra megnyílik a teljes óra. Az időt a rendszer frissíti, így a widget gyakorlatilag nem fogyaszt.
 - A képernyő nem kapcsol ki, a rendszersávok el vannak rejtve. Egy koppintásra előjön a ⚙ gomb, amellyel a beállítások nyithatók meg.
 
 ## Telepítés
@@ -29,6 +30,10 @@ Retro hangulatú, lapozós („flip”) óra Androidra. Arra készült, hogy egy
 3. Telepítsd az APK-t, és indítsd el a **Flip óra** alkalmazást.
 
 Legalább **Android 7.0** (API 24) kell hozzá.
+
+### Widgetként
+
+Nyomd hosszan a kezdőképernyő egy üres részét, válaszd a **Widgetek** menüt, és húzd ki a **Flip óra** widgetet. A méretét a sarkainál fogva állíthatod.
 
 ### Képernyőkímélőként
 
@@ -50,6 +55,7 @@ app/src/main/java/hu/pbalee/flipclock/
 ├── MainActivity.kt         – teljes képernyős óra, ébren tartott kijelző
 ├── SettingsActivity.kt     – beállítások, fénykép- és betűtípus-választás
 ├── ClockDreamService.kt    – Android képernyőkímélő (DreamService)
+├── widget/FlipClockWidget.kt – kezdőképernyős widget
 ├── data/
 │   ├── ClockSettings.kt    – beállítások, felsorolások
 │   └── SettingsRepository.kt

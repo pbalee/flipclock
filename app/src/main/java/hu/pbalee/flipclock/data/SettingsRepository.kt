@@ -1,6 +1,7 @@
 package hu.pbalee.flipclock.data
 
 import android.content.Context
+import hu.pbalee.flipclock.widget.FlipClockWidget
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -8,7 +9,8 @@ import kotlinx.coroutines.flow.asStateFlow
 /** Egyszerű, SharedPreferences-alapú beállítástár, egy közös példánnyal. */
 class SettingsRepository private constructor(context: Context) {
 
-    private val prefs = context.applicationContext
+    private val appContext = context.applicationContext
+    private val prefs = appContext
         .getSharedPreferences("flipclock_settings", Context.MODE_PRIVATE)
 
     private val _state = MutableStateFlow(load())
@@ -18,6 +20,7 @@ class SettingsRepository private constructor(context: Context) {
         val updated = block(_state.value)
         _state.value = updated
         save(updated)
+        FlipClockWidget.updateAll(appContext)
     }
 
     private fun load(): ClockSettings {
