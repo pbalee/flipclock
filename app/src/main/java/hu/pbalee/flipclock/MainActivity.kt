@@ -15,6 +15,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import hu.pbalee.flipclock.data.SettingsRepository
 import hu.pbalee.flipclock.ui.ClockScreen
+import hu.pbalee.flipclock.weather.WeatherScheduler
+import hu.pbalee.flipclock.widget.FlipClockWidget
 
 class MainActivity : ComponentActivity() {
 
@@ -28,6 +30,8 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
 
         val repo = SettingsRepository.get(this)
+        WeatherScheduler.sync(this)
+        FlipClockWidget.updateAll(this)
         setContent {
             val settings by repo.state.collectAsState()
             LaunchedEffect(settings.orientation) {

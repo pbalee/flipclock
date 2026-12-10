@@ -18,7 +18,8 @@ Retro hangulatú, lapozós („flip”) óra Androidra. Arra készült, hogy egy
 - **Beégés elleni védelem:** az óra percenként pár képpontot elmozdul (AMOLED kijelzőkhöz).
 - **Éjszakai halványítás** a megadott időszakban.
 - **Képernyőkímélő mód:** az óra az Android beépített képernyőkímélőjeként is működik, így töltés közben magától elindul.
-- **Kezdőképernyős widget:** két számkártya és a dátum, a beállított színekkel. Koppintásra megnyílik a teljes óra. Az időt a rendszer frissíti, így a widget gyakorlatilag nem fogyaszt.
+- **Kezdőképernyős widget:** két nagy számkártya. A bal kártyán a dátum és a **névnap**, a jobbon a hét napja és (ha bekapcsolod) az **időjárás** látszik. A kártyák a beállított színeket veszik át, koppintásra pedig megnyílik a teljes óra. Az időt a rendszer frissíti, így a widget gyakorlatilag nem fogyaszt.
+- **Időjárás (opcionális):** az ingyenes [Open-Meteo](https://open-meteo.com) szolgáltatásból, regisztráció és kulcs nélkül, félóránként frissül. Csak a megadott település kell hozzá, helymeghatározási engedély nem.
 - A képernyő nem kapcsol ki, a rendszersávok el vannak rejtve. Egy koppintásra előjön a ⚙ gomb, amellyel a beállítások nyithatók meg.
 
 ## Telepítés
@@ -56,8 +57,10 @@ app/src/main/java/hu/pbalee/flipclock/
 ├── SettingsActivity.kt     – beállítások, fénykép- és betűtípus-választás
 ├── ClockDreamService.kt    – Android képernyőkímélő (DreamService)
 ├── widget/FlipClockWidget.kt – kezdőképernyős widget
+├── weather/Weather.kt      – Open-Meteo lekérés, ütemezés
 ├── data/
 │   ├── ClockSettings.kt    – beállítások, felsorolások
+│   ├── NameDays.kt         – magyar névnapok
 │   └── SettingsRepository.kt
 └── ui/
     ├── ClockScreen.kt      – óra elrendezés, dátum, csippanás, tűzijáték-indítás
@@ -68,14 +71,14 @@ app/src/main/java/hu/pbalee/flipclock/
     └── SettingsScreen.kt   – Compose beállítóképernyő
 ```
 
-Technológia: Kotlin, Jetpack Compose, Material 3. Nincs internetkapcsolat, és nincs szükség külön engedélyre.
+Technológia: Kotlin, Jetpack Compose, Material 3, WorkManager. Internetet csak a bekapcsolt időjárás használ.
 
 ## Ötletek a folytatáshoz
 
 - Több beépített betűtípus (pl. LCD/7 szegmenses, retro)
 - Lapozási hang (kattanás) minden percváltáskor
 - Ébresztő funkció
-- Időjárás a dátum mellett
+- Lapozó animáció a widgeten is
 - Automatikus fényerő a napszak szerint
 
 ## Megjegyzés az akkumulátorról

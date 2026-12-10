@@ -50,6 +50,18 @@ import hu.pbalee.flipclock.data.ClockSettings
 import hu.pbalee.flipclock.data.OrientationMode
 import hu.pbalee.flipclock.data.SettingsRepository
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import hu.pbalee.flipclock.weather.WeatherClient
+import hu.pbalee.flipclock.weather.WeatherScheduler
+import hu.pbalee.flipclock.weather.WeatherStore
+import hu.pbalee.flipclock.weather.describe
+import hu.pbalee.flipclock.widget.FlipClockWidget
 
 @Composable
 fun SettingsScreen(
@@ -61,6 +73,7 @@ fun SettingsScreen(
 ) {
     val s by repo.state.collectAsState()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val update: ((ClockSettings) -> ClockSettings) -> Unit = repo::update
 
     Column(
@@ -182,6 +195,68 @@ fun SettingsScreen(
             "Január 1-jén 0:00-kor egy percig tűzijáték megy az óra fölött.",
         ) { v -> update { it.copy(fireworksEnabled = v) } }
         OutlinedButton(onClick = onPreviewFireworks) { Text("Tűzijáték kipróbálása") }
+
+        // ------------------------------------------------------------ Widget
+        Section("Kezdőképernyős widget")
+        SwitchRow(
+            "Névnap a bal kártyán",
+            s.widgetNameDay,
+        ) { v -> update { it.copy(widgetNameDay = v) } }
+        SwitchRow(
+            "Időjárás a jobb kártyán",
+            s.weatherEnabled,
+            "Az Open-Meteo ingyenes szolgáltatásából, félóránként frissül. Internet kell hozzá.",
+        ) { v ->
+            update { it.copy(weatherEnabled = v) }
+            WeatherScheduler.sync(context, refreshNow = v)
+            FlipClockWidget.updateAll(context)
+        }
+        if (s.weatherEnabled) {
+            var city by remember(s.weatherCity) { mutableStateOf(s.weatherCity ?: "") }
+            var status by remember { mutableStateOf<String?>(null) }
+            var weather by remember { mutableStateOf(WeatherStore.load(context)) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = city,
+                    onValueChange = { city = it },
+                    label = { Text("Település") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                Button(
+                    enabled = city.isNotBlank(),
+                    onClick = {
+                        status = "Keresés…"
+                        scope.launch {
+                            val place = withContext(Dispatchers.IO) { WeatherClient.geocode(city) }
+                            if (place == null) {
+                                status = "Nem található ilyen település (vagy nincs internet)."
+                            } else {
+                                update { it.copy(weatherCity = place.name, weatherLat = place.lat, weatherLon = place.lon) }
+                                val now = withContext(Dispatchers.IO) { WeatherClient.current(place.lat, place.lon) }
+                                if (now != null) {
+                                    WeatherStore.save(context, now)
+                                    weather = now
+                                }
+                                WeatherScheduler.sync(context)
+                                FlipClockWidget.updateAll(context)
+                                status = null
+                            }
+                        }
+                    },
+                ) { Text("Beállítás") }
+            }
+            val w = weather
+            val info = when {
+                status != null -> status!!
+                s.weatherCity == null -> "Add meg a települést."
+                w == null -> "${s.weatherCity}: még nincs adat."
+                else -> "${s.weatherCity}: ${w.short()}, ${describe(w.code)}"
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(info, style = MaterialTheme.typography.bodyMedium)
+        }
 
         // ------------------------------------------------------------ Képernyőkímélő
         Section("Képernyőkímélő")

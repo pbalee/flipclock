@@ -71,6 +71,13 @@ data class ClockSettings(
 
     // Szilveszter
     val fireworksEnabled: Boolean = true,
+
+    // Widget
+    val widgetNameDay: Boolean = true,
+    val weatherEnabled: Boolean = false,
+    val weatherCity: String? = null,
+    val weatherLat: Float = 0f,
+    val weatherLon: Float = 0f,
 )
 
 /**

@@ -53,6 +53,11 @@ class SettingsRepository private constructor(context: Context) {
                 chimeFrom = getInt("chimeFrom", d.chimeFrom),
                 chimeTo = getInt("chimeTo", d.chimeTo),
                 fireworksEnabled = getBoolean("fireworksEnabled", d.fireworksEnabled),
+                widgetNameDay = getBoolean("widgetNameDay", d.widgetNameDay),
+                weatherEnabled = getBoolean("weatherEnabled", d.weatherEnabled),
+                weatherCity = getString("weatherCity", d.weatherCity),
+                weatherLat = getFloat("weatherLat", d.weatherLat),
+                weatherLon = getFloat("weatherLon", d.weatherLon),
             )
         }
     }
@@ -85,6 +90,11 @@ class SettingsRepository private constructor(context: Context) {
             .putInt("chimeFrom", s.chimeFrom)
             .putInt("chimeTo", s.chimeTo)
             .putBoolean("fireworksEnabled", s.fireworksEnabled)
+            .putBoolean("widgetNameDay", s.widgetNameDay)
+            .putBoolean("weatherEnabled", s.weatherEnabled)
+            .putString("weatherCity", s.weatherCity)
+            .putFloat("weatherLat", s.weatherLat)
+            .putFloat("weatherLon", s.weatherLon)
             .apply()
     }
 
