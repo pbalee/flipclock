@@ -1,0 +1,76 @@
+# Flip óra (FlipClock)
+
+Retro hangulatú, lapozós („flip”) óra Androidra. Arra készült, hogy egy állandóan töltőn lévő régi telefon asztali óraként folyamatosan mutassa az időt és a dátumot.
+
+## Funkciók
+
+- **Lapozós számok** valódi 3D-s átfordulással, alattuk magyar dátummal (pl. *2026. december 10., csütörtök*).
+- **Betűtípusok:** keskeny, modern, vékony, közepes, talpas, írógép, kézírás, vagy **saját TTF/OTF fájl**. A számok lehetnek félkövérek is.
+- **Színek:** választható a kártyák és a számok színe.
+- **Hátterek:**
+  - egyszínű,
+  - színátmenetes (két választható szín),
+  - fénykép a galériából, állítható sötétítéssel,
+  - animált: csillagos ég, hóesés, sarki fény vagy buborékok (kb. 30 fps-sel fut, hogy kímélje a telefont).
+- **Tájolás:** automatikus, álló, fekvő, illetve mindkettő fordítva is. Álló helyzetben az órák és a percek egymás alatt jelennek meg, így nagyobbak a számok.
+- **Óránkénti csippanás**, mint a régi digitális karórákon: egyszeres vagy dupla, és megadható, hány órától hány óráig szóljon.
+- **Szilveszteri tűzijáték:** január 1-jén éjfélkor magától indul, egy percig tart, és a beállításokban ki is próbálható.
+- **Beégés elleni védelem:** az óra percenként pár képpontot elmozdul (AMOLED kijelzőkhöz).
+- **Éjszakai halványítás** a megadott időszakban.
+- **Képernyőkímélő mód:** az óra az Android beépített képernyőkímélőjeként is működik, így töltés közben magától elindul.
+- A képernyő nem kapcsol ki, a rendszersávok el vannak rejtve. Egy koppintásra előjön a ⚙ gomb, amellyel a beállítások nyithatók meg.
+
+## Telepítés
+
+1. Nyisd meg a repó **Actions** fülét, válaszd a legutóbbi sikeres *Build APK* futást, és töltsd le a `flipclock-debug-apk` csomagot (ez egy ZIP, benne az APK).
+   Ha egy `v*` alakú címkét (pl. `v0.1.0`) töltesz fel, az APK a **Releases** oldalra is felkerül, onnan közvetlenül a telefonról is letölthető.
+2. A telefonon engedélyezd az ismeretlen forrásból származó alkalmazások telepítését annak az appnak, amellyel megnyitod az APK-t (pl. a böngészőnek vagy a fájlkezelőnek).
+3. Telepítsd az APK-t, és indítsd el a **Flip óra** alkalmazást.
+
+Legalább **Android 7.0** (API 24) kell hozzá.
+
+### Képernyőkímélőként
+
+A *Beállítások → Kijelző → Képernyőkímélő* menüben válaszd a **Flip óra** elemet, és állítsd be, hogy **töltés közben** induljon. Az alkalmazás beállításai között is van erre egy gomb. (A menü neve gyártónként eltérhet.)
+
+## Fordítás saját gépen
+
+```bash
+./gradlew assembleDebug
+# APK: app/build/outputs/apk/debug/app-debug.apk
+```
+
+Ehhez JDK 17 és Android SDK (API 35) kell, vagy egyszerűen nyisd meg a projektet Android Studióban.
+
+## Felépítés
+
+```
+app/src/main/java/hu/pbalee/flipclock/
+├── MainActivity.kt         – teljes képernyős óra, ébren tartott kijelző
+├── SettingsActivity.kt     – beállítások, fénykép- és betűtípus-választás
+├── ClockDreamService.kt    – Android képernyőkímélő (DreamService)
+├── data/
+│   ├── ClockSettings.kt    – beállítások, felsorolások
+│   └── SettingsRepository.kt
+└── ui/
+    ├── ClockScreen.kt      – óra elrendezés, dátum, csippanás, tűzijáték-indítás
+    ├── FlipCard.kt         – lapozós kártya animáció
+    ├── Backgrounds.kt      – egyszínű / átmenet / fénykép / animált hátterek
+    ├── Fireworks.kt        – részecskés tűzijáték
+    ├── Fonts.kt, Chime.kt
+    └── SettingsScreen.kt   – Compose beállítóképernyő
+```
+
+Technológia: Kotlin, Jetpack Compose, Material 3. Nincs internetkapcsolat, és nincs szükség külön engedélyre.
+
+## Ötletek a folytatáshoz
+
+- Több beépített betűtípus (pl. LCD/7 szegmenses, retro)
+- Lapozási hang (kattanás) minden percváltáskor
+- Ébresztő funkció
+- Időjárás a dátum mellett
+- Automatikus fényerő a napszak szerint
+
+## Megjegyzés az akkumulátorról
+
+A leromlott akkumulátor folyamatos töltés mellett megduzzadhat. Időnként érdemes ránézni a telefonra, és ha a készülék tudja, bekapcsolni a töltés korlátozását (pl. 80%-on).

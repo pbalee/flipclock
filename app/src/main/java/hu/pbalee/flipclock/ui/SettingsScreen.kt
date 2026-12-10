@@ -1,0 +1,296 @@
+@file:OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+
+package hu.pbalee.flipclock.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import hu.pbalee.flipclock.data.AnimatedBackground
+import hu.pbalee.flipclock.data.BackgroundType
+import hu.pbalee.flipclock.data.COLOR_SWATCHES
+import hu.pbalee.flipclock.data.ClockFont
+import hu.pbalee.flipclock.data.ClockSettings
+import hu.pbalee.flipclock.data.OrientationMode
+import hu.pbalee.flipclock.data.SettingsRepository
+import kotlinx.coroutines.launch
+
+@Composable
+fun SettingsScreen(
+    repo: SettingsRepository,
+    onPickPhoto: () -> Unit,
+    onPickFont: () -> Unit,
+    onPreviewFireworks: () -> Unit,
+    onOpenDreamSettings: () -> Unit,
+) {
+    val s by repo.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    val update: ((ClockSettings) -> ClockSettings) -> Unit = repo::update
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .systemBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        Text("Flip óra – beállítások", style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(12.dp))
+
+        // Élő előnézet
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .clip(RoundedCornerShape(16.dp))
+        ) {
+            ClockScreen(settings = s, isPreview = true, showControls = false)
+        }
+
+        // ------------------------------------------------------------ Óra
+        Section("Óra")
+        Label("Betűtípus")
+        Chips(ClockFont.entries, s.font, { it.label }) { f ->
+            if (f == ClockFont.CUSTOM) onPickFont() else update { it.copy(font = f) }
+        }
+        SwitchRow("Félkövér számok", s.boldFont) { v -> update { it.copy(boldFont = v) } }
+        SwitchRow("24 órás formátum", s.use24h) { v -> update { it.copy(use24h = v) } }
+        SwitchRow("Másodpercek mutatása", s.showSeconds) { v -> update { it.copy(showSeconds = v) } }
+        SwitchRow("Dátum mutatása", s.showDate) { v -> update { it.copy(showDate = v) } }
+        Label("Kártya színe")
+        Swatches(s.cardColor) { c -> update { it.copy(cardColor = c) } }
+        Label("Számok és dátum színe")
+        Swatches(s.digitColor) { c -> update { it.copy(digitColor = c) } }
+
+        // ------------------------------------------------------------ Háttér
+        Section("Háttér")
+        Chips(BackgroundType.entries, s.background, { it.label }) { b ->
+            if (b == BackgroundType.PHOTO && s.photoUri == null) onPickPhoto()
+            else update { it.copy(background = b) }
+        }
+        when (s.background) {
+            BackgroundType.SOLID -> {
+                Label("Szín")
+                Swatches(s.solidColor) { c -> update { it.copy(solidColor = c) } }
+            }
+            BackgroundType.GRADIENT -> {
+                Label("Felső szín")
+                Swatches(s.gradientTop) { c -> update { it.copy(gradientTop = c) } }
+                Label("Alsó szín")
+                Swatches(s.gradientBottom) { c -> update { it.copy(gradientBottom = c) } }
+            }
+            BackgroundType.PHOTO -> {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = onPickPhoto) { Text("Fénykép kiválasztása…") }
+                Label("Sötétítés: ${(s.photoDim * 100).toInt()}%")
+                Slider(
+                    value = s.photoDim,
+                    onValueChange = { v -> update { it.copy(photoDim = v) } },
+                    valueRange = 0f..0.8f,
+                )
+            }
+            BackgroundType.ANIMATED -> {
+                Label("Animáció")
+                Chips(AnimatedBackground.entries, s.animation, { it.label }) { a ->
+                    update { it.copy(animation = a) }
+                }
+            }
+        }
+
+        // ------------------------------------------------------------ Kijelző
+        Section("Kijelző")
+        Label("Tájolás")
+        Chips(OrientationMode.entries, s.orientation, { it.label }) { o -> update { it.copy(orientation = o) } }
+        SwitchRow(
+            "Beégés elleni védelem",
+            s.burnInShift,
+            "Percenként pár képponttal arrébb csúsztatja az órát (AMOLED kijelzőhöz).",
+        ) { v -> update { it.copy(burnInShift = v) } }
+        SwitchRow("Éjszakai halványítás", s.nightDimEnabled) { v -> update { it.copy(nightDimEnabled = v) } }
+        if (s.nightDimEnabled) {
+            HourRange(
+                from = s.nightFrom,
+                to = s.nightTo,
+                onFrom = { h -> update { it.copy(nightFrom = h) } },
+                onTo = { h -> update { it.copy(nightTo = h) } },
+            )
+            Label("Halványítás mértéke: ${(s.nightDimLevel * 100).toInt()}%")
+            Slider(
+                value = s.nightDimLevel,
+                onValueChange = { v -> update { it.copy(nightDimLevel = v) } },
+                valueRange = 0.2f..0.9f,
+            )
+        }
+
+        // ------------------------------------------------------------ Hang
+        Section("Óránkénti csippanás")
+        SwitchRow("Csippanás kerek órakor", s.chimeEnabled) { v -> update { it.copy(chimeEnabled = v) } }
+        if (s.chimeEnabled) {
+            SwitchRow("Dupla csippanás (retro karóra)", s.chimeDouble) { v -> update { it.copy(chimeDouble = v) } }
+            HourRange(
+                from = s.chimeFrom,
+                to = s.chimeTo,
+                onFrom = { h -> update { it.copy(chimeFrom = h) } },
+                onTo = { h -> update { it.copy(chimeTo = h) } },
+            )
+            OutlinedButton(onClick = { scope.launch { Chime.play(s.chimeDouble) } }) {
+                Text("Kipróbálás")
+            }
+        }
+
+        // ------------------------------------------------------------ Szilveszter
+        Section("Szilveszter")
+        SwitchRow(
+            "Tűzijáték éjfélkor",
+            s.fireworksEnabled,
+            "Január 1-jén 0:00-kor egy percig tűzijáték megy az óra fölött.",
+        ) { v -> update { it.copy(fireworksEnabled = v) } }
+        OutlinedButton(onClick = onPreviewFireworks) { Text("Tűzijáték kipróbálása") }
+
+        // ------------------------------------------------------------ Képernyőkímélő
+        Section("Képernyőkímélő")
+        Text(
+            "Az óra az Android képernyőkímélőjeként is beállítható, így töltés közben magától elindul. " +
+                "Válaszd ki a „Flip óra” elemet, és állítsd „Töltés közben” indulásra.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = onOpenDreamSettings) { Text("Képernyőkímélő beállításai") }
+        Spacer(Modifier.height(32.dp))
+    }
+}
+
+@Composable
+private fun Section(title: String) {
+    Spacer(Modifier.height(20.dp))
+    HorizontalDivider()
+    Spacer(Modifier.height(12.dp))
+    Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+}
+
+@Composable
+private fun Label(text: String) {
+    Spacer(Modifier.height(10.dp))
+    Text(text, style = MaterialTheme.typography.labelLarge)
+    Spacer(Modifier.height(4.dp))
+}
+
+@Composable
+private fun <T> Chips(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { option ->
+            FilterChip(
+                selected = option == selected,
+                onClick = { onSelect(option) },
+                label = { Text(label(option)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, checked: Boolean, subtitle: String? = null, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable { onChange(!checked) }
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun Swatches(selected: Int, onSelect: (Int) -> Unit) {
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        COLOR_SWATCHES.forEach { c ->
+            val isSelected = c == selected
+            Box(
+                Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(Color(c))
+                    .border(
+                        width = if (isSelected) 3.dp else 1.dp,
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray,
+                        shape = CircleShape,
+                    )
+                    .clickable { onSelect(c) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun HourRange(from: Int, to: Int, onFrom: (Int) -> Unit, onTo: (Int) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        HourStepper("Ettől", from, onFrom)
+        HourStepper("Eddig", to, onTo)
+    }
+}
+
+@Composable
+private fun HourStepper(label: String, value: Int, onChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.width(6.dp))
+        OutlinedButton(onClick = { onChange((value + 23) % 24) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp), modifier = Modifier.size(40.dp)) {
+            Text("−")
+        }
+        Text("%02d:00".format(value), Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.titleMedium)
+        OutlinedButton(onClick = { onChange((value + 1) % 24) }, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp), modifier = Modifier.size(40.dp)) {
+            Text("+")
+        }
+    }
+}
