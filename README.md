@@ -1,35 +1,96 @@
 # Flip óra (FlipClock)
 
-Retro hangulatú, lapozós („flip”) óra Androidra. Arra készült, hogy egy állandóan töltőn lévő régi telefon asztali óraként folyamatosan mutassa az időt és a dátumot.
+Retro hangulatú, lapozós („flip”) óra Androidra. Arra készült, hogy egy állandóan töltőn lévő régi telefon asztali óraként folyamatosan mutassa az időt, a dátumot, a névnapot és – ha kéred – az időjárást. Kezdőképernyős widgetként is használható.
+
+Jelenlegi változat: **0.5.0**
+
+## Letöltés
+
+A legfrissebb APK közvetlenül a telefonról, böngészőből tölthető le:
+
+**https://github.com/pbalee/flipclock/raw/main/apk/flipclock.apk**
+
+Minden változtatás után a GitHub Actions újrafordítja az alkalmazást, és frissíti az `apk/` mappát, így ez a link mindig a legújabb változatra mutat. Ha a régi fölé telepíted, a beállítások megmaradnak.
 
 ## Funkciók
 
-- **Lapozós számok** valódi 3D-s átfordulással, alattuk magyar dátummal (pl. *2026. december 10., csütörtök*).
+### Teljes képernyős óra
+
+- **Lapozós számkártyák** valódi 3D-s átfordulással. Fekvő helyzetben a számok egymás mellett, álló helyzetben egymás alatt vannak, így nagyobbak.
+- **Másodpercek** (kisebb kártyán), **12/24 órás** mód, a **dátum** magyarul.
 - **Betűtípusok:** keskeny, modern, vékony, közepes, talpas, írógép, kézírás, vagy **saját TTF/OTF fájl**. A számok lehetnek félkövérek is.
-- **Színek:** választható a kártyák és a számok színe.
-- **Hátterek:**
-  - egyszínű,
-  - színátmenetes (két választható szín),
-  - fénykép a galériából, állítható sötétítéssel,
-  - animált: csillagos ég, hóesés, sarki fény, buborékok, tavaszi virágszirmok, eső, szentjánosbogarak, naplemente, hullócsillagok, őszi levelek, téli fények – vagy **Hónap szerint**, ami magától a hónaphoz illő jelenetet és színeket választja (kb. 30 fps-sel fut, hogy kímélje a telefont).
-- **Tájolás:** automatikus, álló, fekvő, illetve mindkettő fordítva is. Álló helyzetben az órák és a percek egymás alatt jelennek meg, így nagyobbak a számok.
-- **Óránkénti csippanás**, mint a régi digitális karórákon: egyszeres vagy dupla, és megadható, hány órától hány óráig szóljon.
-- **Szilveszteri tűzijáték:** január 1-jén éjfélkor magától indul, egy percig tart, és a beállításokban ki is próbálható.
-- **Beégés elleni védelem:** az óra percenként pár képpontot elmozdul (AMOLED kijelzőkhöz).
-- **Éjszakai halványítás** a megadott időszakban.
-- **Képernyőkímélő mód:** az óra az Android beépített képernyőkímélőjeként is működik, így töltés közben magától elindul.
-- **Kezdőképernyős widget:** két nagy számkártya. A bal kártyán a dátum és a **névnap**, a jobbon a hét napja és (ha bekapcsolod) az **időjárás** látszik. A kártya, a számok és a feliratok színe, valamint a kártyák fedettsége külön állítható; az időjárás-ikon alul középen a két kártyára rálóg. koppintásra pedig megnyílik a teljes óra. Az időt a rendszer frissíti, így a widget gyakorlatilag nem fogyaszt.
-- **Időjárás és névnap a teljes képernyőn (kikapcsolható):** a kártyák alatt HTC-stílusú sáv jelenik meg, benne a település, a magyar nyelvű időjárás-leírás, a névnap, egy rajzolt időjárás-ikon, a dátum, a hőmérséklet és a napi max/min.
-- **Időjárás (opcionális):** az ingyenes [Open-Meteo](https://open-meteo.com) szolgáltatásból, regisztráció és kulcs nélkül, félóránként frissül. Csak a megadott település kell hozzá, helymeghatározási engedély nem.
+- **Színek:** állítható a kártyák és a számok színe.
+- **Információs sáv a kártyák alatt** (HTC-stílusban, kikapcsolható részekkel):
+  - a település, az időjárás magyarul (pl. *Borult*, *Havazás*), egy rajzolt időjárás-ikon,
+  - az aktuális hőmérséklet és a napi max/min,
+  - a dátum és a **névnap** (pl. *Csütörtök, december 10. · Névnap: Judit*).
+  - A betűméret a rendelkezésre álló helyhez igazodik, így a szöveg nem lóg ki.
+- **Tájolás:** automatikus, álló, fekvő, és mindkettő fordítva is.
 - A képernyő nem kapcsol ki, a rendszersávok el vannak rejtve. Egy koppintásra előjön a ⚙ gomb, amellyel a beállítások nyithatók meg.
+
+### Hátterek
+
+- **Egyszínű** vagy **színátmenetes** (két választható szín).
+- **Fénykép** a galériából, állítható sötétítéssel.
+- **Animált** (kb. 30 fps-sel fut, hogy kímélje a telefont):
+  - csillagos ég, hóesés, sarki fény, buborékok,
+  - tavaszi virágszirmok, eső, nyári éj szentjánosbogarakkal, naplemente, hullócsillagok, őszi levelek, téli fények,
+  - **Hónap szerint (automatikus)**: magától a hónaphoz illő jelenetet és színeket választja.
+
+| Hónap | Jelenet |
+|---|---|
+| január | hóesés, hideg kék |
+| február | hóesés, lilás |
+| március | tavaszi eső |
+| április, május | virágszirmok |
+| június | szentjánosbogarak |
+| július | naplemente |
+| augusztus | hullócsillagok (Perseidák) |
+| szeptember | sárguló levelek |
+| október | vörös-narancs levelek |
+| november | szürke őszi eső |
+| december | téli fények hóval |
+
+### Hangjelzés és ünnepek
+
+- **Óránkénti csippanás**, mint a régi digitális karórákon: egyszeres vagy dupla, és megadható, hány órától hány óráig szóljon.
+- **Szilveszteri tűzijáték:** január 1-jén éjfélkor magától indul, egy percig tart, „Boldog új évet!” felirattal. A beállításokban ki is próbálható.
+
+### Kijelzőkímélés
+
+- **Beégés elleni védelem:** az óra percenként pár képpontot elmozdul (AMOLED kijelzőkhöz).
+- **Éjszakai halványítás** a megadott időszakban, állítható mértékkel.
+- **Képernyőkímélő mód:** az óra az Android beépített képernyőkímélőjeként is működik, így töltés közben magától elindul.
+
+### Kezdőképernyős widget
+
+- Két nagy, lekerekített számkártya.
+  - **Bal kártya:** felül a dátum (*26. 12. 10.*), alul a **névnap**.
+  - **Jobb kártya:** felül a hét napja, alul a **hőmérséklet**.
+  - **Időjárás-ikon** alul középen, mindkét kártyára rálógva.
+- Külön állítható a **kártya színe**, a **számok színe**, a **feliratok színe** és a **kártyák fedettsége** (félig átlátszó is lehet).
+- Koppintásra megnyílik a teljes képernyős óra.
+- Az időt maga a rendszer frissíti, így a widget gyakorlatilag nem fogyaszt. A névnap éjfél után frissül.
+- A widgeten a számok nem lapozódnak, csak átváltanak, mert az Android widgetek nem tudnak animálni.
+
+### Időjárás (opcionális)
+
+- Az ingyenes [Open-Meteo](https://open-meteo.com) szolgáltatásból jön, regisztráció és API-kulcs nélkül.
+- Csak a település nevét kell megadni, helymeghatározási engedély nem kell.
+- Félóránként frissül. A három óránál régebbi adat nem jelenik meg.
+- Egy főkapcsolóval lehet bekapcsolni, utána külön választható, hogy a teljes képernyőn, a widgeten vagy mindkettőn látszódjon.
+
+### Névnapok
+
+- A magyar névnaptár főbb nevei, a szökőévi hagyomány szerint (szökőévben február 24. szökőnap, a február 24–28-i névnapok egy nappal később vannak).
+- Külön kapcsolható a teljes képernyőn és a widgeten.
+- Ha valahol hibás nevet látsz, jelezd egy issue-ban.
 
 ## Telepítés
 
-1. Töltsd le a legfrissebb APK-t a telefonon, böngészőből:
-   **https://github.com/pbalee/flipclock/raw/main/apk/flipclock.apk**
-   (Minden `main`-re küldött változás után a GitHub Actions újrafordítja, és frissíti az `apk/` mappában.)
-2. A telefonon engedélyezd az ismeretlen forrásból származó alkalmazások telepítését annak az appnak, amellyel megnyitod az APK-t (pl. a böngészőnek vagy a fájlkezelőnek).
-3. Telepítsd az APK-t, és indítsd el a **Flip óra** alkalmazást.
+1. Töltsd le az APK-t a fenti linkről.
+2. Engedélyezd az ismeretlen forrásból származó alkalmazások telepítését annak az appnak, amellyel megnyitod az APK-t (pl. a böngészőnek vagy a fájlkezelőnek).
+3. Telepítsd, és indítsd el a **Flip óra** alkalmazást.
 
 Legalább **Android 7.0** (API 24) kell hozzá.
 
@@ -40,6 +101,22 @@ Nyomd hosszan a kezdőképernyő egy üres részét, válaszd a **Widgetek** men
 ### Képernyőkímélőként
 
 A *Beállítások → Kijelző → Képernyőkímélő* menüben válaszd a **Flip óra** elemet, és állítsd be, hogy **töltés közben** induljon. Az alkalmazás beállításai között is van erre egy gomb. (A menü neve gyártónként eltérhet.)
+
+## Beállítások áttekintése
+
+| Rész | Mit lehet állítani |
+|---|---|
+| Óra | betűtípus, félkövér, 24 órás mód, másodpercek, dátum, kártya- és számszín |
+| Háttér | egyszínű / színátmenet / fénykép / animált, színek, sötétítés, animáció |
+| Kijelző | tájolás, beégés elleni védelem, éjszakai halványítás |
+| Óránkénti csippanás | be/ki, dupla csippanás, időszak, kipróbálás |
+| Szilveszter | tűzijáték be/ki, kipróbálás |
+| Widget színei | kártya, számok, feliratok színe, fedettség |
+| Névnap | teljes képernyőn, widgeten |
+| Időjárás | lekérés be/ki, település, teljes képernyőn, widgeten |
+| Képernyőkímélő | a rendszer képernyőkímélő-beállításainak megnyitása |
+
+A beállítások képernyő tetején élő előnézet mutatja a változtatásokat.
 
 ## Fordítás saját gépen
 
@@ -54,32 +131,44 @@ Ehhez JDK 17 és Android SDK (API 35) kell, vagy egyszerűen nyisd meg a projekt
 
 ```
 app/src/main/java/hu/pbalee/flipclock/
-├── MainActivity.kt         – teljes képernyős óra, ébren tartott kijelző
-├── SettingsActivity.kt     – beállítások, fénykép- és betűtípus-választás
-├── ClockDreamService.kt    – Android képernyőkímélő (DreamService)
-├── widget/FlipClockWidget.kt – kezdőképernyős widget
-├── weather/Weather.kt      – Open-Meteo lekérés, ütemezés
+├── MainActivity.kt            – teljes képernyős óra, ébren tartott kijelző
+├── SettingsActivity.kt        – beállítások, fénykép- és betűtípus-választás
+├── ClockDreamService.kt       – Android képernyőkímélő (DreamService)
 ├── data/
-│   ├── ClockSettings.kt    – beállítások, felsorolások
-│   ├── NameDays.kt         – magyar névnapok
-│   └── SettingsRepository.kt
+│   ├── ClockSettings.kt       – beállítások, felsorolások, színpaletta
+│   ├── SettingsRepository.kt  – beállítások tárolása
+│   └── NameDays.kt            – magyar névnapok
+├── weather/
+│   └── Weather.kt             – Open-Meteo lekérés, tárolás, félórás ütemezés
+├── widget/
+│   └── FlipClockWidget.kt     – kezdőképernyős widget, éjféli frissítés
 └── ui/
-    ├── ClockScreen.kt      – óra elrendezés, dátum, csippanás, tűzijáték-indítás
-    ├── FlipCard.kt         – lapozós kártya animáció
-    ├── Backgrounds.kt      – egyszínű / átmenet / fénykép / animált hátterek
-    ├── Fireworks.kt        – részecskés tűzijáték
-    ├── Fonts.kt, Chime.kt
-    └── SettingsScreen.kt   – Compose beállítóképernyő
+    ├── ClockScreen.kt         – óra elrendezés, csippanás, tűzijáték-indítás
+    ├── FlipCard.kt            – lapozós kártya animáció
+    ├── InfoPanel.kt           – időjárás/névnap sáv, rajzolt időjárás-ikonok
+    ├── Backgrounds.kt         – egyszínű / átmenet / fénykép / alap animált hátterek
+    ├── SeasonalBackgrounds.kt – évszakos jelenetek, „Hónap szerint” mód
+    ├── Fireworks.kt           – részecskés tűzijáték
+    ├── Fonts.kt, Chime.kt     – betűtípusok, csippanás
+    └── SettingsScreen.kt      – beállítóképernyő
 ```
 
 Technológia: Kotlin, Jetpack Compose, Material 3, WorkManager. Internetet csak a bekapcsolt időjárás használ.
 
+## Változások
+
+- **0.5.0:** Külön állítható widgetszínek és fedettség, időjárás-ikon a widget alján, a kilógó szövegek javítása, évszakos animált hátterek és „Hónap szerint” mód.
+- **0.4.0:** Időjárás- és névnapsáv a teljes képernyős órán, napi max/min hőmérséklet.
+- **0.3.0:** Új widgetkinézet, névnap és opcionális időjárás a widgeten.
+- **0.2.0:** Kezdőképernyős widget.
+- **0.1.0:** Első változat: lapozós óra, hátterek, csippanás, tűzijáték, képernyőkímélő.
+
 ## Ötletek a folytatáshoz
 
-- Több beépített betűtípus (pl. LCD/7 szegmenses, retro)
-- Lapozási hang (kattanás) minden percváltáskor
-- Ébresztő funkció
 - Lapozó animáció a widgeten is
+- Több beépített betűtípus (pl. LCD/7 szegmenses, retro)
+- Lapozási hang (kattanás) percváltáskor
+- Ébresztő funkció
 - Automatikus fényerő a napszak szerint
 
 ## Megjegyzés az akkumulátorról
