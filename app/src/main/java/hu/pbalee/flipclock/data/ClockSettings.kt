@@ -74,7 +74,10 @@ data class ClockSettings(
 
     // Widget
     val widgetNameDay: Boolean = true,
+    val screenNameDay: Boolean = true,
     val weatherEnabled: Boolean = false,
+    val weatherOnScreen: Boolean = true,
+    val weatherOnWidget: Boolean = true,
     val weatherCity: String? = null,
     val weatherLat: Float = 0f,
     val weatherLon: Float = 0f,

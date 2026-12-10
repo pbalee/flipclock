@@ -196,14 +196,15 @@ fun SettingsScreen(
         ) { v -> update { it.copy(fireworksEnabled = v) } }
         OutlinedButton(onClick = onPreviewFireworks) { Text("Tűzijáték kipróbálása") }
 
-        // ------------------------------------------------------------ Widget
-        Section("Kezdőképernyős widget")
+        // ------------------------------------------------------------ Névnap
+        Section("Névnap")
+        SwitchRow("Teljes képernyőn", s.screenNameDay) { v -> update { it.copy(screenNameDay = v) } }
+        SwitchRow("A widget bal kártyáján", s.widgetNameDay) { v -> update { it.copy(widgetNameDay = v) } }
+
+        // ------------------------------------------------------------ Időjárás
+        Section("Időjárás")
         SwitchRow(
-            "Névnap a bal kártyán",
-            s.widgetNameDay,
-        ) { v -> update { it.copy(widgetNameDay = v) } }
-        SwitchRow(
-            "Időjárás a jobb kártyán",
+            "Időjárás lekérése",
             s.weatherEnabled,
             "Az Open-Meteo ingyenes szolgáltatásából, félóránként frissül. Internet kell hozzá.",
         ) { v ->
@@ -256,6 +257,8 @@ fun SettingsScreen(
             }
             Spacer(Modifier.height(6.dp))
             Text(info, style = MaterialTheme.typography.bodyMedium)
+            SwitchRow("Teljes képernyőn", s.weatherOnScreen) { v -> update { it.copy(weatherOnScreen = v) } }
+            SwitchRow("A widget jobb kártyáján", s.weatherOnWidget) { v -> update { it.copy(weatherOnWidget = v) } }
         }
 
         // ------------------------------------------------------------ Képernyőkímélő

@@ -54,7 +54,10 @@ class SettingsRepository private constructor(context: Context) {
                 chimeTo = getInt("chimeTo", d.chimeTo),
                 fireworksEnabled = getBoolean("fireworksEnabled", d.fireworksEnabled),
                 widgetNameDay = getBoolean("widgetNameDay", d.widgetNameDay),
+                screenNameDay = getBoolean("screenNameDay", d.screenNameDay),
                 weatherEnabled = getBoolean("weatherEnabled", d.weatherEnabled),
+                weatherOnScreen = getBoolean("weatherOnScreen", d.weatherOnScreen),
+                weatherOnWidget = getBoolean("weatherOnWidget", d.weatherOnWidget),
                 weatherCity = getString("weatherCity", d.weatherCity),
                 weatherLat = getFloat("weatherLat", d.weatherLat),
                 weatherLon = getFloat("weatherLon", d.weatherLon),
@@ -91,7 +94,10 @@ class SettingsRepository private constructor(context: Context) {
             .putInt("chimeTo", s.chimeTo)
             .putBoolean("fireworksEnabled", s.fireworksEnabled)
             .putBoolean("widgetNameDay", s.widgetNameDay)
+            .putBoolean("screenNameDay", s.screenNameDay)
             .putBoolean("weatherEnabled", s.weatherEnabled)
+            .putBoolean("weatherOnScreen", s.weatherOnScreen)
+            .putBoolean("weatherOnWidget", s.weatherOnWidget)
             .putString("weatherCity", s.weatherCity)
             .putFloat("weatherLat", s.weatherLat)
             .putFloat("weatherLon", s.weatherLon)

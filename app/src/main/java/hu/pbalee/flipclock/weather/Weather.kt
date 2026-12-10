@@ -11,6 +11,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import hu.pbalee.flipclock.data.SettingsRepository
 import hu.pbalee.flipclock.widget.FlipClockWidget
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -24,7 +26,12 @@ data class WeatherNow(
     val code: Int,
     val isDay: Boolean,
     val updatedAt: Long,
+    val max: Float = Float.NaN,
+    val min: Float = Float.NaN,
 ) {
+    /** Három óránál nem régebbi. */
+    val isFresh: Boolean get() = System.currentTimeMillis() - updatedAt < 3 * 60 * 60 * 1000L
+
     /** Rövid szöveg a widgetre, pl. "☁ 5°". */
     fun short(): String = "${icon(code, isDay)} ${temperature.roundToInt()}°"
 }
@@ -51,14 +58,21 @@ object WeatherClient {
     fun current(lat: Float, lon: Float): WeatherNow? {
         val json = get(
             "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
-                "&current=temperature_2m,weather_code,is_day&timezone=auto"
+                "&current=temperature_2m,weather_code,is_day" +
+                "&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto"
         ) ?: return null
-        val c = JSONObject(json).optJSONObject("current") ?: return null
+        val root = JSONObject(json)
+        val c = root.optJSONObject("current") ?: return null
+        val daily = root.optJSONObject("daily")
+        val max = daily?.optJSONArray("temperature_2m_max")?.optDouble(0, Double.NaN) ?: Double.NaN
+        val min = daily?.optJSONArray("temperature_2m_min")?.optDouble(0, Double.NaN) ?: Double.NaN
         return WeatherNow(
             temperature = c.getDouble("temperature_2m").toFloat(),
             code = c.getInt("weather_code"),
             isDay = c.optInt("is_day", 1) == 1,
             updatedAt = System.currentTimeMillis(),
+            max = max.toFloat(),
+            min = min.toFloat(),
         )
     }
 
@@ -77,12 +91,20 @@ object WeatherClient {
     }
 }
 
-/** Az utolsó időjárás tárolása (külön a beállításoktól). */
+/** Az utolsó időjárás tárolása (külön a beállításoktól), figyelhető formában. */
 object WeatherStore {
+    private var flow: MutableStateFlow<WeatherNow?>? = null
+
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences("flipclock_weather", Context.MODE_PRIVATE)
 
-    fun load(context: Context): WeatherNow? {
+    @Synchronized
+    fun flow(context: Context): StateFlow<WeatherNow?> =
+        flow ?: MutableStateFlow(read(context)).also { flow = it }
+
+    fun load(context: Context): WeatherNow? = flow(context).value
+
+    private fun read(context: Context): WeatherNow? {
         val p = prefs(context)
         if (!p.contains("updatedAt")) return null
         return WeatherNow(
@@ -90,6 +112,8 @@ object WeatherStore {
             code = p.getInt("code", 0),
             isDay = p.getBoolean("isDay", true),
             updatedAt = p.getLong("updatedAt", 0L),
+            max = p.getFloat("max", Float.NaN),
+            min = p.getFloat("min", Float.NaN),
         )
     }
 
@@ -99,10 +123,16 @@ object WeatherStore {
             .putInt("code", w.code)
             .putBoolean("isDay", w.isDay)
             .putLong("updatedAt", w.updatedAt)
+            .putFloat("max", w.max)
+            .putFloat("min", w.min)
             .apply()
+        (flow(context) as MutableStateFlow).value = w
     }
 
-    fun clear(context: Context) = prefs(context).edit().clear().apply()
+    fun clear(context: Context) {
+        prefs(context).edit().clear().apply()
+        (flow(context) as MutableStateFlow).value = null
+    }
 }
 
 class WeatherWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -134,7 +164,9 @@ object WeatherScheduler {
             ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<WeatherWorker>(30, TimeUnit.MINUTES).setConstraints(constraints).build(),
         )
-        if (refreshNow) {
+        val last = WeatherStore.load(context)
+        val stale = last == null || System.currentTimeMillis() - last.updatedAt > 45 * 60 * 1000L
+        if (refreshNow || stale) {
             wm.enqueueUniqueWork(
                 NOW,
                 androidx.work.ExistingWorkPolicy.REPLACE,

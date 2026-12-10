@@ -87,10 +87,9 @@ class FlipClockWidget : AppWidgetProvider() {
                 if (s.widgetNameDay) NameDays.forDate(LocalDate.now()) else "",
             )
 
-            val weather = if (s.weatherEnabled) WeatherStore.load(context) else null
+            val weather = if (s.weatherEnabled && s.weatherOnWidget) WeatherStore.load(context) else null
             // Három óránál régebbi adatot nem mutatunk.
-            val fresh = weather != null && System.currentTimeMillis() - weather.updatedAt < 3 * 60 * 60 * 1000L
-            views.setTextViewText(R.id.label_weather, if (fresh) weather!!.short() else "")
+            views.setTextViewText(R.id.label_weather, if (weather != null && weather.isFresh) weather.short() else "")
 
             val open = PendingIntent.getActivity(
                 context,

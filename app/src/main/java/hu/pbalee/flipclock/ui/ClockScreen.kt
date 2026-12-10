@@ -49,6 +49,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import hu.pbalee.flipclock.data.ClockSettings
 import hu.pbalee.flipclock.data.hourInRange
+import hu.pbalee.flipclock.data.NameDays
+import hu.pbalee.flipclock.weather.WeatherStore
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import kotlin.random.Random
@@ -73,6 +77,16 @@ fun ClockScreen(
     val now by rememberCurrentTime()
     val current by rememberUpdatedState(settings)
     val fontFamily = rememberClockFontFamily(settings)
+    val context = LocalContext.current
+    val weatherState by WeatherStore.flow(context).collectAsState()
+    val weather = weatherState?.takeIf {
+        settings.weatherEnabled && settings.weatherOnScreen && settings.weatherCity != null && it.isFresh
+    }
+    val today = now.toLocalDate()
+    val nameDay = remember(today, settings.screenNameDay) {
+        if (settings.screenNameDay) NameDays.forDate(today) else null
+    }
+    val info = InfoData(weather, settings.weatherCity, nameDay, settings.showDate)
 
     var fireworksActive by remember { mutableStateOf(false) }
     var fireworksYear by remember { mutableIntStateOf(-1) }
@@ -139,6 +153,7 @@ fun ClockScreen(
             now = now,
             settings = settings,
             fontFamily = fontFamily,
+            info = info,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(if (isPreview) 8.dp else 20.dp)
@@ -222,8 +237,10 @@ private fun ClockFace(
     now: LocalDateTime,
     settings: ClockSettings,
     fontFamily: FontFamily,
+    info: InfoData,
     modifier: Modifier = Modifier,
 ) {
+    val panel = !info.isEmpty
     val cardColor = Color(settings.cardColor)
     val digitColor = Color(settings.digitColor)
     val weight = if (settings.boldFont) FontWeight.Bold else FontWeight.Normal
@@ -237,6 +254,7 @@ private fun ClockFace(
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val landscape = maxWidth > maxHeight
         val boxWidth = maxWidth
+        val boxHeight = maxHeight
         val sec = settings.showSeconds
         val secScale = 0.45f
 
@@ -248,7 +266,7 @@ private fun ClockFace(
             val units = if (sec) 2f + secScale else 2f
             var cardW = (maxWidth * 0.94f - gap * (if (sec) 2 else 1)) / units
             var cardH = cardW * ratio
-            val maxH = maxHeight * (if (settings.showDate) 0.72f else 0.9f)
+            val maxH = maxHeight * (if (panel) 0.62f else if (settings.showDate) 0.72f else 0.9f)
             if (cardH > maxH) {
                 cardH = maxH
                 cardW = cardH / ratio
@@ -262,7 +280,11 @@ private fun ClockFace(
                     ClockCard(mm, cardW, cardH, style)
                     if (sec) ClockCard(ss, cardW * secScale, cardH * secScale, style)
                 }
-                if (settings.showDate) {
+                if (panel) {
+                    Spacer(Modifier.height(cardH * 0.07f))
+                    val rowW = cardW * units + gap * (if (sec) 2 else 1)
+                    InfoPanel(now, info, rowW, minOf(cardH * 0.36f, boxHeight * 0.26f), settings.use24h)
+                } else if (settings.showDate) {
                     Spacer(Modifier.height(cardH * 0.08f))
                     DateLine(date, minOf(cardH * 0.14f, boxWidth / 18f), digitColor)
                 }
@@ -273,7 +295,7 @@ private fun ClockFace(
             val rows = if (sec) 2f + secScale else 2f
             var cardW = maxWidth * 0.84f
             var cardH = cardW * ratio
-            val avail = maxHeight * (if (settings.showDate) 0.8f else 0.92f) - gap * (if (sec) 2 else 1)
+            val avail = maxHeight * (if (panel) 0.72f else if (settings.showDate) 0.8f else 0.92f) - gap * (if (sec) 2 else 1)
             if (cardH * rows > avail) {
                 cardH = avail / rows
                 cardW = cardH / ratio
@@ -285,7 +307,9 @@ private fun ClockFace(
                 ClockCard(hh, cardW, cardH, style)
                 ClockCard(mm, cardW, cardH, style)
                 if (sec) ClockCard(ss, cardW * secScale, cardH * secScale, style)
-                if (settings.showDate) {
+                if (panel) {
+                    InfoPanel(now, info, boxWidth * 0.96f, minOf(cardH * 0.42f, boxWidth * 0.26f), settings.use24h)
+                } else if (settings.showDate) {
                     DateLine(date, minOf(cardH * 0.16f, boxWidth / 16f), digitColor)
                 }
             }
