@@ -236,6 +236,7 @@ private fun ClockFace(
 
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val landscape = maxWidth > maxHeight
+        val boxWidth = maxWidth
         val sec = settings.showSeconds
         val secScale = 0.45f
 
@@ -263,7 +264,7 @@ private fun ClockFace(
                 }
                 if (settings.showDate) {
                     Spacer(Modifier.height(cardH * 0.08f))
-                    DateLine(date, minOf(cardH * 0.14f, maxWidth / 18f), digitColor)
+                    DateLine(date, minOf(cardH * 0.14f, boxWidth / 18f), digitColor)
                 }
             }
         } else {
@@ -285,7 +286,7 @@ private fun ClockFace(
                 ClockCard(mm, cardW, cardH, style)
                 if (sec) ClockCard(ss, cardW * secScale, cardH * secScale, style)
                 if (settings.showDate) {
-                    DateLine(date, minOf(cardH * 0.16f, maxWidth / 16f), digitColor)
+                    DateLine(date, minOf(cardH * 0.16f, boxWidth / 16f), digitColor)
                 }
             }
         }
