@@ -22,8 +22,9 @@ Retro hangulatú, lapozós („flip”) óra Androidra. Arra készült, hogy egy
 
 ## Telepítés
 
-1. Nyisd meg a repó **Actions** fülét, válaszd a legutóbbi sikeres *Build APK* futást, és töltsd le a `flipclock-debug-apk` csomagot (ez egy ZIP, benne az APK).
-   Ha egy `v*` alakú címkét (pl. `v0.1.0`) töltesz fel, az APK a **Releases** oldalra is felkerül, onnan közvetlenül a telefonról is letölthető.
+1. Töltsd le a legfrissebb APK-t a telefonon, böngészőből:
+   **https://github.com/pbalee/flipclock/raw/main/apk/flipclock.apk**
+   (Minden `main`-re küldött változás után a GitHub Actions újrafordítja, és frissíti az `apk/` mappában.)
 2. A telefonon engedélyezd az ismeretlen forrásból származó alkalmazások telepítését annak az appnak, amellyel megnyitod az APK-t (pl. a böngészőnek vagy a fájlkezelőnek).
 3. Telepítsd az APK-t, és indítsd el a **Flip óra** alkalmazást.
 

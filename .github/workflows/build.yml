@@ -4,6 +4,7 @@ on:
   push:
     branches: [ main ]
     tags: [ 'v*' ]
+    paths-ignore: [ 'apk/**' ]
   pull_request:
   workflow_dispatch:
 
@@ -33,6 +34,22 @@ jobs:
         with:
           name: flipclock-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Commit APK into apk/ folder
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p apk
+          cp app/build/outputs/apk/debug/app-debug.apk apk/flipclock.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apk/flipclock.apk
+          if git diff --cached --quiet; then
+            echo "Nincs változás az APK-ban."
+          else
+            git commit -m "APK frissítése (${GITHUB_SHA::7}) [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
 
       - name: Publish release (on tag)
         if: startsWith(github.ref, 'refs/tags/v')
