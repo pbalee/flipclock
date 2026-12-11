@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.provider.AlarmClock
 import android.view.View
 import android.widget.RemoteViews
 import hu.pbalee.flipclock.MainActivity
@@ -108,7 +109,22 @@ class FlipClockWidget : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             views.setOnClickPendingIntent(R.id.widget_root, open)
+            // Bal kártya: az óra megnyitása; jobb kártya: a telefon ébresztői.
+            views.setOnClickPendingIntent(R.id.card_hours, open)
+            views.setOnClickPendingIntent(R.id.card_minutes, alarmsIntent(context) ?: open)
             return views
+        }
+
+        /** A rendszer órájának ébresztő-képernyője, ha van ilyen alkalmazás. */
+        private fun alarmsIntent(context: Context): PendingIntent? {
+            val intent = Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (intent.resolveActivity(context.packageManager) == null) return null
+            return PendingIntent.getActivity(
+                context,
+                2,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
         }
 
         private fun midnightIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(

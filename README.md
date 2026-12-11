@@ -2,7 +2,7 @@
 
 Retro hangulatú, lapozós („flip”) óra Androidra. Arra készült, hogy egy állandóan töltőn lévő régi telefon asztali óraként folyamatosan mutassa az időt, a dátumot, a névnapot és – ha kéred – az időjárást. Kezdőképernyős widgetként is használható.
 
-Jelenlegi változat: **0.5.0**
+Jelenlegi változat: **0.5.1**
 
 ## Letöltés
 
@@ -69,7 +69,7 @@ Minden változtatás után a GitHub Actions újrafordítja az alkalmazást, és 
   - **Jobb kártya:** felül a hét napja, alul a **hőmérséklet**.
   - **Időjárás-ikon** alul középen, mindkét kártyára rálógva.
 - Külön állítható a **kártya színe**, a **számok színe**, a **feliratok színe** és a **kártyák fedettsége** (félig átlátszó is lehet).
-- Koppintásra megnyílik a teljes képernyős óra.
+- Koppintás: a **bal kártyára** a teljes képernyős óra nyílik meg, a **jobb kártyára** a telefon **ébresztői** (a rendszer Óra alkalmazása).
 - Az időt maga a rendszer frissíti, így a widget gyakorlatilag nem fogyaszt. A névnap éjfél után frissül.
 - A widgeten a számok nem lapozódnak, csak átváltanak, mert az Android widgetek nem tudnak animálni.
 
@@ -157,6 +157,7 @@ Technológia: Kotlin, Jetpack Compose, Material 3, WorkManager. Internetet csak 
 
 ## Változások
 
+- **0.5.1:** A widget jobb kártyájára koppintva a telefon ébresztői nyílnak meg.
 - **0.5.0:** Külön állítható widgetszínek és fedettség, időjárás-ikon a widget alján, a kilógó szövegek javítása, évszakos animált hátterek és „Hónap szerint” mód.
 - **0.4.0:** Időjárás- és névnapsáv a teljes képernyős órán, napi max/min hőmérséklet.
 - **0.3.0:** Új widgetkinézet, névnap és opcionális időjárás a widgeten.
