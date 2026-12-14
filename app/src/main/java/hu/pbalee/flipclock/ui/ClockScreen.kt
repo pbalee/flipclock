@@ -86,7 +86,7 @@ fun ClockScreen(
     val nameDay = remember(today, settings.screenNameDay) {
         if (settings.screenNameDay) NameDays.forDate(today) else null
     }
-    val info = InfoData(weather, settings.weatherCity, nameDay, settings.showDate)
+    val info = InfoData(weather, settings.weatherCity, nameDay, settings.showDate, Color(settings.textColor))
 
     var fireworksActive by remember { mutableStateOf(false) }
     var fireworksYear by remember { mutableIntStateOf(-1) }
@@ -241,8 +241,9 @@ private fun ClockFace(
     modifier: Modifier = Modifier,
 ) {
     val panel = !info.isEmpty
-    val cardColor = Color(settings.cardColor)
+    val cardColor = Color(settings.cardColor).copy(alpha = settings.cardAlpha.coerceIn(0.1f, 1f))
     val digitColor = Color(settings.digitColor)
+    val textColor = Color(settings.textColor)
     val weight = if (settings.boldFont) FontWeight.Bold else FontWeight.Normal
 
     val hourValue = if (settings.use24h) now.hour else (now.hour % 12).let { if (it == 0) 12 else it }
@@ -286,7 +287,7 @@ private fun ClockFace(
                     InfoPanel(now, info, rowW, minOf(cardH * 0.45f, boxHeight * 0.3f), settings.use24h)
                 } else if (settings.showDate) {
                     Spacer(Modifier.height(cardH * 0.08f))
-                    DateLine(date, minOf(cardH * 0.14f, boxWidth / 18f), digitColor)
+                    DateLine(date, minOf(cardH * 0.14f, boxWidth / 18f), textColor)
                 }
             }
         } else {
@@ -310,7 +311,7 @@ private fun ClockFace(
                 if (panel) {
                     InfoPanel(now, info, boxWidth * 0.98f, minOf(cardH * 0.6f, boxWidth * 0.36f), settings.use24h)
                 } else if (settings.showDate) {
-                    DateLine(date, minOf(cardH * 0.16f, boxWidth / 16f), digitColor)
+                    DateLine(date, minOf(cardH * 0.16f, boxWidth / 16f), textColor)
                 }
             }
         }

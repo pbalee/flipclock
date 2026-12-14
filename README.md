@@ -2,7 +2,7 @@
 
 Retro hangulatú, lapozós („flip”) óra Androidra. Arra készült, hogy egy állandóan töltőn lévő régi telefon asztali óraként folyamatosan mutassa az időt, a dátumot, a névnapot és – ha kéred – az időjárást. Kezdőképernyős widgetként is használható.
 
-Jelenlegi változat: **0.6.0**
+Jelenlegi változat: **0.6.1**
 
 ## Letöltés
 
@@ -19,7 +19,7 @@ Minden változtatás után a GitHub Actions újrafordítja az alkalmazást, és 
 - **Lapozós számkártyák** valódi 3D-s átfordulással. Fekvő helyzetben a számok egymás mellett, álló helyzetben egymás alatt vannak, így nagyobbak.
 - **Másodpercek** (kisebb kártyán), **12/24 órás** mód, a **dátum** magyarul.
 - **Betűtípusok:** keskeny, modern, vékony, közepes, talpas, írógép, kézírás, vagy **saját TTF/OTF fájl**. A számok lehetnek félkövérek is.
-- **Színek:** állítható a kártyák és a számok színe. A kész színek mellett a **+** gombbal bármilyen egyéni szín is választható.
+- **Színek:** állítható a kártyák színe és **fedettsége** (áttetsző kártyák), a számok színe, valamint a feliratok (dátum, névnap, település, időjárás) színe. A kész színek mellett a **+** gombbal bármilyen egyéni szín is választható.
 - **Információs sáv a kártyák alatt** (HTC-stílusban, kikapcsolható részekkel):
   - a település, az időjárás magyarul (pl. *Borult*, *Havazás*), egy rajzolt időjárás-ikon,
   - az aktuális hőmérséklet és a napi max/min,
@@ -108,7 +108,7 @@ A *Beállítások → Kijelző → Képernyőkímélő* menüben válaszd a **Fl
 
 | Rész | Mit lehet állítani |
 |---|---|
-| Óra | betűtípus, félkövér, 24 órás mód, másodpercek, dátum, kártya- és számszín |
+| Óra | betűtípus, félkövér, 24 órás mód, másodpercek, dátum, kártyaszín és -fedettség, számszín, feliratszín |
 | Háttér | egyszínű / színátmenet / fénykép / videó / animált, színek, sötétítés, animáció |
 | Kijelző | tájolás, beégés elleni védelem, éjszakai halványítás |
 | Óránkénti csippanás | be/ki, dupla csippanás, időszak, kipróbálás |
@@ -159,6 +159,7 @@ Technológia: Kotlin, Jetpack Compose, Material 3, WorkManager, Media3 (videó).
 
 ## Változások
 
+- **0.6.1:** Áttetsző kártyák és külön feliratszín a teljes képernyős órán.
 - **0.6.0:** Videós háttér (ismétlődő MP4) a teljes képernyőn, fényképes widgetkártyák, egyéni színválasztó minden színhez.
 - **0.5.1:** A widget jobb kártyájára koppintva a telefon ébresztői nyílnak meg.
 - **0.5.0:** Külön állítható widgetszínek és fedettség, időjárás-ikon a widget alján, a kilógó szövegek javítása, évszakos animált hátterek és „Hónap szerint” mód.

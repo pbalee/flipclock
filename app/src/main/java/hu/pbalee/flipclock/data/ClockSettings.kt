@@ -53,6 +53,8 @@ data class ClockSettings(
     val showDate: Boolean = true,
     val cardColor: Int = 0xFF1C1C1E.toInt(),
     val digitColor: Int = 0xFFF2F2F7.toInt(),
+    val cardAlpha: Float = 1f,
+    val textColor: Int = 0xFFFFFFFF.toInt(),
     val customFontStamp: Long = 0L,
 
     // Háttér

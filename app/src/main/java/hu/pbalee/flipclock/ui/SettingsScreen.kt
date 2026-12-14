@@ -114,8 +114,16 @@ fun SettingsScreen(
         SwitchRow("Dátum mutatása", s.showDate) { v -> update { it.copy(showDate = v) } }
         Label("Kártya színe")
         Swatches(s.cardColor) { c -> update { it.copy(cardColor = c) } }
-        Label("Számok és dátum színe")
+        Label("Kártyák fedettsége: ${(s.cardAlpha * 100).toInt()}%")
+        Slider(
+            value = s.cardAlpha,
+            onValueChange = { v -> update { it.copy(cardAlpha = v) } },
+            valueRange = 0.1f..1f,
+        )
+        Label("Számok színe")
         Swatches(s.digitColor) { c -> update { it.copy(digitColor = c) } }
+        Label("Feliratok színe (dátum, névnap, település, időjárás)")
+        Swatches(s.textColor) { c -> update { it.copy(textColor = c) } }
 
         // ------------------------------------------------------------ Háttér
         Section("Háttér")

@@ -34,6 +34,8 @@ class SettingsRepository private constructor(context: Context) {
                 showDate = getBoolean("showDate", d.showDate),
                 cardColor = getInt("cardColor", d.cardColor),
                 digitColor = getInt("digitColor", d.digitColor),
+                cardAlpha = getFloat("cardAlpha", d.cardAlpha),
+                textColor = getInt("textColor", d.textColor),
                 customFontStamp = getLong("customFontStamp", d.customFontStamp),
                 background = enumOr(getString("background", null), d.background),
                 solidColor = getInt("solidColor", d.solidColor),
@@ -81,6 +83,8 @@ class SettingsRepository private constructor(context: Context) {
             .putBoolean("showDate", s.showDate)
             .putInt("cardColor", s.cardColor)
             .putInt("digitColor", s.digitColor)
+            .putFloat("cardAlpha", s.cardAlpha)
+            .putInt("textColor", s.textColor)
             .putLong("customFontStamp", s.customFontStamp)
             .putString("background", s.background.name)
             .putInt("solidColor", s.solidColor)

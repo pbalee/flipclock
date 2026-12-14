@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -54,6 +56,7 @@ class InfoData(
     val city: String?,
     val nameDay: String?,
     val showDate: Boolean,
+    val textColor: Color = Color.White,
 ) {
     val isEmpty get() = weather == null && nameDay == null
 }
@@ -72,6 +75,22 @@ private val panelShadow = Shadow(Color.Black.copy(alpha = 0.7f), Offset(0f, 2f),
  */
 @Composable
 fun InfoPanel(
+    now: LocalDateTime,
+    info: InfoData,
+    width: Dp,
+    height: Dp,
+    use24h: Boolean,
+) {
+    val w = info.weather
+    CompositionLocalProvider(LocalPanelTextColor provides info.textColor) {
+        InfoPanelContent(now, info, width, height, use24h)
+    }
+}
+
+private val LocalPanelTextColor = compositionLocalOf { Color.White }
+
+@Composable
+private fun InfoPanelContent(
     now: LocalDateTime,
     info: InfoData,
     width: Dp,
@@ -156,6 +175,7 @@ private fun FitText(
     weight: FontWeight = FontWeight.Normal,
     align: TextAlign = TextAlign.Start,
 ) {
+    val color = LocalPanelTextColor.current
     val charFactor = if (weight == FontWeight.Bold) 0.62f else 0.56f
     val byWidth = maxWidth / (text.length.coerceAtLeast(1) * charFactor)
     val px = minOf(maxHeight * 0.82f, byWidth)
@@ -166,7 +186,7 @@ private fun FitText(
         softWrap = false,
         overflow = TextOverflow.Ellipsis,
         style = TextStyle(
-            color = Color.White,
+            color = color,
             fontSize = size,
             lineHeight = size * 1.15f,
             fontWeight = weight,
