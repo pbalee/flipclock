@@ -33,6 +33,15 @@ class FlipClockWidget : AppWidgetProvider() {
         updateAll(context)
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        id: Int,
+        options: android.os.Bundle,
+    ) {
+        updateAll(context)
+    }
+
     override fun onEnabled(context: Context) {
         WeatherScheduler.sync(context, refreshNow = true)
     }
@@ -56,12 +65,16 @@ class FlipClockWidget : AppWidgetProvider() {
             val ids = manager.getAppWidgetIds(ComponentName(context, FlipClockWidget::class.java))
             if (ids.isEmpty()) return
             val settings = SettingsRepository.get(context).state.value
-            val views = buildViews(context, settings)
-            ids.forEach { manager.updateAppWidget(it, views) }
+            ids.forEach { id ->
+                val o = manager.getAppWidgetOptions(id)
+                val wDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH).takeIf { it > 0 } ?: 320
+                val hDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT).takeIf { it > 0 } ?: 160
+                manager.updateAppWidget(id, buildViews(context, settings, wDp, hDp))
+            }
             scheduleMidnight(context)
         }
 
-        private fun buildViews(context: Context, s: ClockSettings): RemoteViews {
+        private fun buildViews(context: Context, s: ClockSettings, wDp: Int, hDp: Int): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_flipclock)
 
             val hourFormat = if (s.use24h) "HH" else "h"
@@ -71,9 +84,21 @@ class FlipClockWidget : AppWidgetProvider() {
             views.setCharSequence(R.id.clock_minutes, "setFormat12Hour", "mm")
 
             val cardAlpha = (s.widgetCardAlpha.coerceIn(0f, 1f) * 255).toInt()
-            listOf(R.id.card_bg_hours, R.id.card_bg_minutes).forEach {
-                views.setInt(it, "setColorFilter", s.widgetCardColor)
-                views.setInt(it, "setImageAlpha", cardAlpha)
+            val photos = if (s.widgetCardPhoto && s.widgetPhotoUri != null) {
+                CardPhotos.get(context, s.widgetPhotoUri, wDp, hDp)
+            } else {
+                null
+            }
+            val bgIds = listOf(R.id.card_bg_hours, R.id.card_bg_minutes)
+            bgIds.forEachIndexed { i, id ->
+                if (photos != null) {
+                    views.setImageViewBitmap(id, if (i == 0) photos.first else photos.second)
+                    views.setInt(id, "setColorFilter", 0) // nincs színezés
+                } else {
+                    views.setImageViewResource(id, R.drawable.widget_card)
+                    views.setInt(id, "setColorFilter", s.widgetCardColor)
+                }
+                views.setInt(id, "setImageAlpha", cardAlpha)
             }
             views.setTextColor(R.id.clock_hours, s.widgetDigitColor)
             views.setTextColor(R.id.clock_minutes, s.widgetDigitColor)
@@ -141,5 +166,61 @@ class FlipClockWidget : AppWidgetProvider() {
             val millis = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
             am.set(AlarmManager.RTC, millis, midnightIntent(context))
         }
+    }
+}
+
+/**
+ * A widget kártyáinak fényképes háttere: a kép a két kártyán át folytatólagosan
+ * jelenik meg, lekerekített sarkokkal és enyhe sötétítéssel. Méretenként gyorsítótárazva.
+ */
+private object CardPhotos {
+    private var key: String? = null
+    private var cached: Pair<android.graphics.Bitmap, android.graphics.Bitmap>? = null
+
+    @Synchronized
+    fun get(context: Context, uri: String, wDp: Int, hDp: Int): Pair<android.graphics.Bitmap, android.graphics.Bitmap>? {
+        val k = "$uri|$wDp|$hDp"
+        if (k == key) return cached
+        val result = build(context, uri, wDp, hDp)
+        key = k
+        cached = result
+        return result
+    }
+
+    private fun build(context: Context, uri: String, wDp: Int, hDp: Int): Pair<android.graphics.Bitmap, android.graphics.Bitmap>? {
+        val src = hu.pbalee.flipclock.ui.decodeScaledBitmap(context, android.net.Uri.parse(uri), 1600) ?: return null
+        val d = context.resources.displayMetrics.density
+        // A layout méretei: 4 dp keret, a kártyák között 10 dp rés.
+        var totalW = (wDp - 8) * d
+        var totalH = (hDp - 8) * d
+        val scale = minOf(1f, 1000f / totalW)
+        totalW *= scale
+        totalH *= scale
+        val gap = 10 * d * scale
+        val cardW = ((totalW - gap) / 2).toInt().coerceAtLeast(1)
+        val cardH = totalH.toInt().coerceAtLeast(1)
+        val radius = 22 * d * scale
+
+        // A forráskép középre vágva a teljes widget-felületre.
+        val s = maxOf(totalW / src.width, totalH / src.height)
+        val dx = (totalW - src.width * s) / 2
+        val dy = (totalH - src.height * s) / 2
+
+        fun card(offsetX: Float): android.graphics.Bitmap {
+            val bmp = android.graphics.Bitmap.createBitmap(cardW, cardH, android.graphics.Bitmap.Config.ARGB_8888)
+            val c = android.graphics.Canvas(bmp)
+            val path = android.graphics.Path().apply {
+                addRoundRect(0f, 0f, cardW.toFloat(), cardH.toFloat(), radius, radius, android.graphics.Path.Direction.CW)
+            }
+            c.clipPath(path)
+            val m = android.graphics.Matrix().apply {
+                postScale(s, s)
+                postTranslate(dx - offsetX, dy)
+            }
+            c.drawBitmap(src, m, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+            c.drawColor(0x40000000) // enyhe sötétítés, hogy a számok jól látsszanak
+            return bmp
+        }
+        return card(0f) to card(totalW - cardW)
     }
 }

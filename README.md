@@ -2,7 +2,7 @@
 
 Retro hangulatú, lapozós („flip”) óra Androidra. Arra készült, hogy egy állandóan töltőn lévő régi telefon asztali óraként folyamatosan mutassa az időt, a dátumot, a névnapot és – ha kéred – az időjárást. Kezdőképernyős widgetként is használható.
 
-Jelenlegi változat: **0.5.1**
+Jelenlegi változat: **0.6.0**
 
 ## Letöltés
 
@@ -19,7 +19,7 @@ Minden változtatás után a GitHub Actions újrafordítja az alkalmazást, és 
 - **Lapozós számkártyák** valódi 3D-s átfordulással. Fekvő helyzetben a számok egymás mellett, álló helyzetben egymás alatt vannak, így nagyobbak.
 - **Másodpercek** (kisebb kártyán), **12/24 órás** mód, a **dátum** magyarul.
 - **Betűtípusok:** keskeny, modern, vékony, közepes, talpas, írógép, kézírás, vagy **saját TTF/OTF fájl**. A számok lehetnek félkövérek is.
-- **Színek:** állítható a kártyák és a számok színe.
+- **Színek:** állítható a kártyák és a számok színe. A kész színek mellett a **+** gombbal bármilyen egyéni szín is választható.
 - **Információs sáv a kártyák alatt** (HTC-stílusban, kikapcsolható részekkel):
   - a település, az időjárás magyarul (pl. *Borult*, *Havazás*), egy rajzolt időjárás-ikon,
   - az aktuális hőmérséklet és a napi max/min,
@@ -32,6 +32,7 @@ Minden változtatás után a GitHub Actions újrafordítja az alkalmazást, és 
 
 - **Egyszínű** vagy **színátmenetes** (két választható szín).
 - **Fénykép** a galériából, állítható sötétítéssel.
+- **Videó:** rövid, ismétlődő MP4 a telefonról. Hang nélkül, végtelenítve, a képernyőhöz igazítva, állítható sötétítéssel fut.
 - **Animált** (kb. 30 fps-sel fut, hogy kímélje a telefont):
   - csillagos ég, hóesés, sarki fény, buborékok,
   - tavaszi virágszirmok, eső, nyári éj szentjánosbogarakkal, naplemente, hullócsillagok, őszi levelek, téli fények,
@@ -68,6 +69,7 @@ Minden változtatás után a GitHub Actions újrafordítja az alkalmazást, és 
   - **Bal kártya:** felül a dátum (*26. 12. 10.*), alul a **névnap**.
   - **Jobb kártya:** felül a hét napja, alul a **hőmérséklet**.
   - **Időjárás-ikon** alul középen, mindkét kártyára rálógva.
+- A kártyák háttere lehet **szín** vagy **fénykép**. A fénykép a két kártyán át folytatólagosan jelenik meg.
 - Külön állítható a **kártya színe**, a **számok színe**, a **feliratok színe** és a **kártyák fedettsége** (félig átlátszó is lehet).
 - Koppintás: a **bal kártyára** a teljes képernyős óra nyílik meg, a **jobb kártyára** a telefon **ébresztői** (a rendszer Óra alkalmazása).
 - Az időt maga a rendszer frissíti, így a widget gyakorlatilag nem fogyaszt. A névnap éjfél után frissül.
@@ -107,11 +109,11 @@ A *Beállítások → Kijelző → Képernyőkímélő* menüben válaszd a **Fl
 | Rész | Mit lehet állítani |
 |---|---|
 | Óra | betűtípus, félkövér, 24 órás mód, másodpercek, dátum, kártya- és számszín |
-| Háttér | egyszínű / színátmenet / fénykép / animált, színek, sötétítés, animáció |
+| Háttér | egyszínű / színátmenet / fénykép / videó / animált, színek, sötétítés, animáció |
 | Kijelző | tájolás, beégés elleni védelem, éjszakai halványítás |
 | Óránkénti csippanás | be/ki, dupla csippanás, időszak, kipróbálás |
 | Szilveszter | tűzijáték be/ki, kipróbálás |
-| Widget színei | kártya, számok, feliratok színe, fedettség |
+| Widget színei | kártyák háttere (szín vagy fénykép), számok és feliratok színe, fedettség |
 | Névnap | teljes képernyőn, widgeten |
 | Időjárás | lekérés be/ki, település, teljes képernyőn, widgeten |
 | Képernyőkímélő | a rendszer képernyőkímélő-beállításainak megnyitása |
@@ -153,10 +155,11 @@ app/src/main/java/hu/pbalee/flipclock/
     └── SettingsScreen.kt      – beállítóképernyő
 ```
 
-Technológia: Kotlin, Jetpack Compose, Material 3, WorkManager. Internetet csak a bekapcsolt időjárás használ.
+Technológia: Kotlin, Jetpack Compose, Material 3, WorkManager, Media3 (videó). Internetet csak a bekapcsolt időjárás használ.
 
 ## Változások
 
+- **0.6.0:** Videós háttér (ismétlődő MP4) a teljes képernyőn, fényképes widgetkártyák, egyéni színválasztó minden színhez.
 - **0.5.1:** A widget jobb kártyájára koppintva a telefon ébresztői nyílnak meg.
 - **0.5.0:** Külön állítható widgetszínek és fedettség, időjárás-ikon a widget alján, a kilógó szövegek javítása, évszakos animált hátterek és „Hónap szerint” mód.
 - **0.4.0:** Időjárás- és névnapsáv a teljes képernyős órán, napi max/min hőmérséklet.

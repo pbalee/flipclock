@@ -12,6 +12,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import android.view.LayoutInflater
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import hu.pbalee.flipclock.R
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -46,6 +56,7 @@ fun ClockBackground(settings: ClockSettings, modifier: Modifier = Modifier) {
             )
         )
         BackgroundType.PHOTO -> PhotoBackground(settings.photoUri, settings.photoDim, modifier)
+        BackgroundType.VIDEO -> VideoBackground(settings.videoUri, settings.photoDim, modifier)
         BackgroundType.ANIMATED -> AnimatedBackgroundView(settings.animation, modifier)
     }
 }
@@ -73,11 +84,16 @@ private fun PhotoBackground(uri: String?, dim: Float, modifier: Modifier) {
     }
 }
 
-private fun loadScaledBitmap(context: Context, uri: Uri, maxDim: Int): ImageBitmap? = try {
+private fun loadScaledBitmap(context: Context, uri: Uri, maxDim: Int): ImageBitmap? =
+    decodeScaledBitmap(context, uri, maxDim)?.asImageBitmap()
+
+/** Kép betöltése legfeljebb [maxDim] képpontra kicsinyítve (szoftveres bitkép, EXIF-forgatással). */
+fun decodeScaledBitmap(context: Context, uri: Uri, maxDim: Int): Bitmap? = try {
     val bitmap: Bitmap? = if (Build.VERSION.SDK_INT >= 28) {
         val source = ImageDecoder.createSource(context.contentResolver, uri)
         // Az ImageDecoder az EXIF szerinti elforgatást is kezeli.
         ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             val longest = max(info.size.width, info.size.height)
             if (longest > maxDim) {
                 val scale = maxDim.toFloat() / longest
@@ -98,9 +114,55 @@ private fun loadScaledBitmap(context: Context, uri: Uri, maxDim: Int): ImageBitm
         val opts = BitmapFactory.Options().apply { inSampleSize = sample }
         resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
     }
-    bitmap?.asImageBitmap()
+    bitmap
 } catch (e: Exception) {
     null
+}
+
+// ---------------------------------------------------------------- Videó
+
+@Suppress("DEPRECATION")
+@Composable
+private fun VideoBackground(uri: String?, dim: Float, modifier: Modifier) {
+    val context = LocalContext.current
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    Box(modifier.background(Color.Black)) {
+        if (uri != null) {
+            val player = remember(uri) {
+                ExoPlayer.Builder(context).build().apply {
+                    setMediaItem(MediaItem.fromUri(Uri.parse(uri)))
+                    repeatMode = Player.REPEAT_MODE_ONE
+                    volume = 0f
+                    playWhenReady = true
+                    prepare()
+                }
+            }
+            DisposableEffect(player, lifecycleOwner) {
+                val observer = LifecycleEventObserver { _, event ->
+                    when (event) {
+                        Lifecycle.Event.ON_START -> player.play()
+                        Lifecycle.Event.ON_STOP -> player.pause()
+                        else -> Unit
+                    }
+                }
+                lifecycleOwner.lifecycle.addObserver(observer)
+                onDispose {
+                    lifecycleOwner.lifecycle.removeObserver(observer)
+                    player.release()
+                }
+            }
+            AndroidView(
+                factory = { ctx ->
+                    (LayoutInflater.from(ctx).inflate(R.layout.video_player, null) as PlayerView).apply {
+                        this.player = player
+                    }
+                },
+                update = { it.player = player },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim.coerceIn(0f, 0.9f))))
+    }
 }
 
 // ---------------------------------------------------------------- Animált

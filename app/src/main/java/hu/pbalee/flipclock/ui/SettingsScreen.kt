@@ -50,6 +50,10 @@ import hu.pbalee.flipclock.data.ClockSettings
 import hu.pbalee.flipclock.data.OrientationMode
 import hu.pbalee.flipclock.data.SettingsRepository
 import kotlinx.coroutines.launch
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.Brush
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.material3.OutlinedTextField
@@ -67,6 +71,8 @@ import hu.pbalee.flipclock.widget.FlipClockWidget
 fun SettingsScreen(
     repo: SettingsRepository,
     onPickPhoto: () -> Unit,
+    onPickVideo: () -> Unit,
+    onPickWidgetPhoto: () -> Unit,
     onPickFont: () -> Unit,
     onPreviewFireworks: () -> Unit,
     onOpenDreamSettings: () -> Unit,
@@ -115,6 +121,7 @@ fun SettingsScreen(
         Section("Háttér")
         Chips(BackgroundType.entries, s.background, { it.label }) { b ->
             if (b == BackgroundType.PHOTO && s.photoUri == null) onPickPhoto()
+            else if (b == BackgroundType.VIDEO && s.videoUri == null) onPickVideo()
             else update { it.copy(background = b) }
         }
         when (s.background) {
@@ -131,6 +138,21 @@ fun SettingsScreen(
             BackgroundType.PHOTO -> {
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = onPickPhoto) { Text("Fénykép kiválasztása…") }
+                Label("Sötétítés: ${(s.photoDim * 100).toInt()}%")
+                Slider(
+                    value = s.photoDim,
+                    onValueChange = { v -> update { it.copy(photoDim = v) } },
+                    valueRange = 0f..0.8f,
+                )
+            }
+            BackgroundType.VIDEO -> {
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = onPickVideo) { Text("Videó kiválasztása…") }
+                Text(
+                    "Rövid, ismétlődő MP4 ajánlott (pl. 5–30 mp). Hang nélkül, végtelenítve, a képernyőhöz igazítva játssza le.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Label("Sötétítés: ${(s.photoDim * 100).toInt()}%")
                 Slider(
                     value = s.photoDim,
@@ -198,8 +220,23 @@ fun SettingsScreen(
 
         // ------------------------------------------------------------ Widget színei
         Section("Widget színei")
-        Label("Kártya színe")
-        Swatches(s.widgetCardColor) { c -> update { it.copy(widgetCardColor = c) } }
+        Label("Kártyák háttere")
+        Chips(listOf(false, true), s.widgetCardPhoto, { if (it) "Fénykép" else "Szín" }) { photo ->
+            if (photo && s.widgetPhotoUri == null) onPickWidgetPhoto()
+            else update { it.copy(widgetCardPhoto = photo) }
+        }
+        if (s.widgetCardPhoto) {
+            Spacer(Modifier.height(6.dp))
+            OutlinedButton(onClick = onPickWidgetPhoto) { Text("Kép kiválasztása…") }
+            Text(
+                "A kép a két kártyán át folytatólagosan jelenik meg.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Label("Kártya színe")
+            Swatches(s.widgetCardColor) { c -> update { it.copy(widgetCardColor = c) } }
+        }
         Label("Számok színe")
         Swatches(s.widgetDigitColor) { c -> update { it.copy(widgetDigitColor = c) } }
         Label("Feliratok színe (dátum, nap, névnap, hőfok)")
@@ -339,11 +376,14 @@ private fun SwitchRow(title: String, checked: Boolean, subtitle: String? = null,
 
 @Composable
 private fun Swatches(selected: Int, onSelect: (Int) -> Unit) {
+    var picker by remember { mutableStateOf(false) }
     Row(
         Modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        COLOR_SWATCHES.forEach { c ->
+        val custom = selected !in COLOR_SWATCHES
+        val colors = if (custom) listOf(selected) + COLOR_SWATCHES else COLOR_SWATCHES
+        colors.forEach { c ->
             val isSelected = c == selected
             Box(
                 Modifier
@@ -358,7 +398,70 @@ private fun Swatches(selected: Int, onSelect: (Int) -> Unit) {
                     .clickable { onSelect(c) }
             )
         }
+        // Egyéni szín
+        Box(
+            Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.sweepGradient(
+                        listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red)
+                    )
+                )
+                .border(1.dp, Color.Gray, CircleShape)
+                .clickable { picker = true },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("+", color = Color.White, style = MaterialTheme.typography.titleMedium)
+        }
     }
+    if (picker) {
+        ColorPickerDialog(
+            initial = selected,
+            onDismiss = { picker = false },
+            onPick = {
+                picker = false
+                onSelect(it)
+            },
+        )
+    }
+}
+
+/** Egyéni szín választása árnyalat / telítettség / fényesség csúszkákkal. */
+@Composable
+private fun ColorPickerDialog(initial: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+    val start = remember { FloatArray(3).also { android.graphics.Color.colorToHSV(initial, it) } }
+    var hue by remember { mutableFloatStateOf(start[0]) }
+    var sat by remember { mutableFloatStateOf(start[1]) }
+    var value by remember { mutableFloatStateOf(start[2]) }
+    val color = android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value))
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Egyéni szín") },
+        text = {
+            Column {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(color))
+                        .border(1.dp, Color.Gray, RoundedCornerShape(12.dp))
+                )
+                Spacer(Modifier.height(8.dp))
+                Text("#%06X".format(color and 0xFFFFFF), style = MaterialTheme.typography.bodyMedium)
+                Label("Árnyalat")
+                Slider(value = hue, onValueChange = { hue = it }, valueRange = 0f..360f)
+                Label("Telítettség")
+                Slider(value = sat, onValueChange = { sat = it }, valueRange = 0f..1f)
+                Label("Fényesség")
+                Slider(value = value, onValueChange = { value = it }, valueRange = 0f..1f)
+            }
+        },
+        confirmButton = { TextButton(onClick = { onPick(color) }) { Text("Kiválaszt") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Mégse") } },
+    )
 }
 
 @Composable

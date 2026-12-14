@@ -41,6 +41,28 @@ class SettingsActivity : ComponentActivity() {
         }
     }
 
+    private val pickVideo = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            persist(uri)
+            repo.update { it.copy(videoUri = uri.toString(), background = BackgroundType.VIDEO) }
+        }
+    }
+
+    private val pickWidgetPhoto = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            persist(uri)
+            repo.update { it.copy(widgetPhotoUri = uri.toString(), widgetCardPhoto = true) }
+        }
+    }
+
+    private fun persist(uri: Uri) {
+        try {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (e: SecurityException) {
+            // Nem minden forrás ad tartós engedélyt.
+        }
+    }
+
     private val pickFont = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             lifecycleScope.launch {
@@ -62,6 +84,8 @@ class SettingsActivity : ComponentActivity() {
                     SettingsScreen(
                         repo = repo,
                         onPickPhoto = { pickPhoto.launch(arrayOf("image/*")) },
+                        onPickVideo = { pickVideo.launch(arrayOf("video/*")) },
+                        onPickWidgetPhoto = { pickWidgetPhoto.launch(arrayOf("image/*")) },
                         onPickFont = { pickFont.launch(arrayOf("*/*")) },
                         onPreviewFireworks = ::previewFireworks,
                         onOpenDreamSettings = ::openDreamSettings,

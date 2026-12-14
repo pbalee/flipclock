@@ -17,6 +17,7 @@ enum class BackgroundType(val label: String) {
     SOLID("Egyszínű"),
     GRADIENT("Színátmenet"),
     PHOTO("Fénykép"),
+    VIDEO("Videó"),
     ANIMATED("Animált"),
 }
 
@@ -61,6 +62,7 @@ data class ClockSettings(
     val gradientBottom: Int = 0xFF2C5364.toInt(),
     val photoUri: String? = null,
     val photoDim: Float = 0.35f,
+    val videoUri: String? = null,
     val animation: AnimatedBackground = AnimatedBackground.STARS,
 
     // Kijelző
@@ -85,6 +87,8 @@ data class ClockSettings(
     val widgetDigitColor: Int = 0xFFF2F2F7.toInt(),
     val widgetLabelColor: Int = 0xFFBDBDBD.toInt(),
     val widgetCardAlpha: Float = 1f,
+    val widgetCardPhoto: Boolean = false,
+    val widgetPhotoUri: String? = null,
     val widgetNameDay: Boolean = true,
     val screenNameDay: Boolean = true,
     val weatherEnabled: Boolean = false,

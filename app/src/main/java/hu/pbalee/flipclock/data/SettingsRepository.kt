@@ -41,6 +41,7 @@ class SettingsRepository private constructor(context: Context) {
                 gradientBottom = getInt("gradientBottom", d.gradientBottom),
                 photoUri = getString("photoUri", d.photoUri),
                 photoDim = getFloat("photoDim", d.photoDim),
+                videoUri = getString("videoUri", d.videoUri),
                 animation = enumOr(getString("animation", null), d.animation),
                 orientation = enumOr(getString("orientation", null), d.orientation),
                 burnInShift = getBoolean("burnInShift", d.burnInShift),
@@ -57,6 +58,8 @@ class SettingsRepository private constructor(context: Context) {
                 widgetDigitColor = getInt("widgetDigitColor", d.widgetDigitColor),
                 widgetLabelColor = getInt("widgetLabelColor", d.widgetLabelColor),
                 widgetCardAlpha = getFloat("widgetCardAlpha", d.widgetCardAlpha),
+                widgetCardPhoto = getBoolean("widgetCardPhoto", d.widgetCardPhoto),
+                widgetPhotoUri = getString("widgetPhotoUri", d.widgetPhotoUri),
                 widgetNameDay = getBoolean("widgetNameDay", d.widgetNameDay),
                 screenNameDay = getBoolean("screenNameDay", d.screenNameDay),
                 weatherEnabled = getBoolean("weatherEnabled", d.weatherEnabled),
@@ -85,6 +88,7 @@ class SettingsRepository private constructor(context: Context) {
             .putInt("gradientBottom", s.gradientBottom)
             .putString("photoUri", s.photoUri)
             .putFloat("photoDim", s.photoDim)
+            .putString("videoUri", s.videoUri)
             .putString("animation", s.animation.name)
             .putString("orientation", s.orientation.name)
             .putBoolean("burnInShift", s.burnInShift)
@@ -101,6 +105,8 @@ class SettingsRepository private constructor(context: Context) {
             .putInt("widgetDigitColor", s.widgetDigitColor)
             .putInt("widgetLabelColor", s.widgetLabelColor)
             .putFloat("widgetCardAlpha", s.widgetCardAlpha)
+            .putBoolean("widgetCardPhoto", s.widgetCardPhoto)
+            .putString("widgetPhotoUri", s.widgetPhotoUri)
             .putBoolean("widgetNameDay", s.widgetNameDay)
             .putBoolean("screenNameDay", s.screenNameDay)
             .putBoolean("weatherEnabled", s.weatherEnabled)
