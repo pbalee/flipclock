@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.drawscope.clipRect
+import kotlin.math.cos
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -77,8 +79,12 @@ fun FlipCard(
 
     Box(modifier.size(width, height)) {
         // Álló részek: felül már az új érték, alul még a régi.
-        CardHalf(shown, top = true, spec = half)
-        CardHalf(if (p < 1f) previous else shown, top = false, spec = half)
+        // Az álló feleknek csak azt a részét rajzoljuk ki, amit a lapozó fül épp nem takar,
+        // így áttetsző kártyáknál sem látszik át a régi/új szám a fül alatt.
+        val topVisible = if (p < 0.5f) 1f - cos(Math.toRadians(180.0 * p)).toFloat() else 1f
+        val bottomVisible = if (p >= 0.5f && p < 1f) 1f - cos(Math.toRadians(180.0 * (1f - p))).toFloat() else 1f
+        CardHalf(shown, top = true, spec = half, visible = topVisible)
+        CardHalf(if (p < 1f) previous else shown, top = false, spec = half, visible = bottomVisible)
 
         if (p < 0.5f) {
             // A régi felső fél lefelé csapódik (0° → -90°).
@@ -109,7 +115,9 @@ private fun BoxScope.CardHalf(
     spec: HalfSpec,
     angle: Float = 0f,
     shade: Float = 0f,
+    visible: Float = 1f,
 ) {
+    if (visible <= 0.001f) return
     val shape = if (top) {
         RoundedCornerShape(topStart = spec.radius, topEnd = spec.radius)
     } else {
@@ -131,6 +139,15 @@ private fun BoxScope.CardHalf(
                 cameraDistance = 12f * density
             }
             .clip(shape)
+            .drawWithContent {
+                // Csak a csuklóponttól távolabbi, [visible] arányú sáv látszik.
+                val h = size.height
+                if (top) {
+                    clipRect(top = 0f, bottom = h * visible) { this@drawWithContent.drawContent() }
+                } else {
+                    clipRect(top = h * (1f - visible), bottom = h) { this@drawWithContent.drawContent() }
+                }
+            }
             .background(brush)
             .drawWithContent {
                 drawContent()
