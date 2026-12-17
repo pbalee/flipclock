@@ -180,3 +180,7 @@ Technológia: Kotlin, Jetpack Compose, Material 3, WorkManager, Media3 (videó).
 ## Megjegyzés az akkumulátorról
 
 A leromlott akkumulátor folyamatos töltés mellett megduzzadhat. Időnként érdemes ránézni a telefonra, és ha a készülék tudja, bekapcsolni a töltés korlátozását (pl. 80%-on).
+
+## Licenc
+
+MIT, lásd a [LICENSE](LICENSE) fájlt.
